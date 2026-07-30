@@ -12,6 +12,19 @@
 
 html, body, #root { height: 100%; }
 
+/* Light/dark toggle — a simple, elegant site-wide colour cross-fade. The
+   .theme-cross class is added for the duration of the swap (see changeTheme) so
+   every element eases its background/border/text/icon colour between themes at
+   once, instead of snapping. Nothing else moves. */
+html.theme-cross,
+html.theme-cross * {
+  transition: background-color 550ms var(--ease-out),
+              border-color 550ms var(--ease-out),
+              color 550ms var(--ease-out),
+              fill 550ms var(--ease-out),
+              stroke 550ms var(--ease-out) !important;
+}
+
 .photo-square { width: 170px; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 12px; }
 @media (min-width: 640px) { .photo-square { width: 200px; } }
 
@@ -116,7 +129,11 @@ html, body, #root { height: 100%; }
    that also carries a view-transition-name makes Safari's snapshot glitch, so we
    keep the resting state completely flat. Parent has `perspective` for the 3D. */
 .tv-card:hover {
-  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  /* translateZ lifts the card slightly toward the viewer (parent has perspective),
+     so the hovered tile reads as a touch closer than its neighbours — very subtle.
+     z-index keeps it above the adjacent cards while raised. */
+  transform: translateZ(26px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  z-index: 1;
 }
 .tv-shine {
   /* `circle 480px` (shape then size) is the widely-supported order — Safari

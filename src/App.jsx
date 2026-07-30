@@ -1,7 +1,7 @@
 import React, { useRef, useState, useEffect, useLayoutEffect } from "react";
 import { flushSync } from "react-dom";
 import { HashRouter, Routes, Route, Link, useParams, useNavigate } from "react-router-dom";
-import { ChevronLeft, ChevronRight, ArrowLeft, Plus, Minus, Mail, Linkedin, Phone, Sun, Moon, Info } from "lucide-react";
+import { ChevronLeft, ChevronRight, ArrowLeft, Plus, Minus, Sun, Moon, Info } from "lucide-react";
 
 // Set right before navigating back to "/" so Home knows which single card's
 // image should carry the shared view-transition-name (see Home below) — the
@@ -124,7 +124,6 @@ function scrambleAllTexts(root, onDone) {
   };
 }
 
-const EMAIL_B64 = "bGFncmFuZ2VkeWxhbkBnbWFpbC5jb20=";
 
 const CONTENT = {
   fr: {
@@ -177,7 +176,7 @@ const CONTENT = {
 
 // Projects (Skywise first)
 CONTENT.fr.projects = [
-  { id:"skywise", title:"Skywise", tags:["Airbus","Opérations sol"], image:gradientImg("#e0f2fe", "#2563eb"), summary:"Design d’une solution de gestion des opérations sol.", description:"Mission en cours chez Skywise, la filiale digitale d’Airbus, en tant que Product Designer via UX Republic. Conception d’une solution de gestion des opérations sol.",
+  { id:"skywise", title:"Skywise", tags:["Airbus","Opérations sol"], image:"/images/skywise.svg", summary:"Design d’une solution de gestion des opérations sol.", description:"Mission en cours chez Skywise, la filiale digitale d’Airbus, en tant que Product Designer via UX Republic. Conception d’une solution de gestion des opérations sol.",
     eyebrow:"Mission UX Republic · Airbus",
     tagline:"Fluidifier les opérations au sol, pour la filiale digitale d’Airbus.",
     stats: [ { value:"Airbus", label:"Filiale digitale" }, { value:"2026", label:"Mission en cours" }, { value:"Opérations sol", label:"Domaine métier" } ],
@@ -187,7 +186,7 @@ CONTENT.fr.projects = [
       { heading:"Résultats", text:"À compléter." }
     ],
     closing:"Une mission au cœur des opérations aériennes." },
-  { id:"maif", title:"MAIF", tags:["Outils métiers","Design system"], image:"/images/logomaif.webp", summary:"Évolution des outils métiers au sein de la DSI de la MAIF.", description:"Mission en cours au sein de la DSI de la MAIF (via UX Republic). Travail centré sur l’optimisation d’outils métiers : co-construction avec les équipes projet, contribution au design system, attention continue à l’accessibilité et à l’éco-conception, participation aux réflexions collectives (pratiques, outillage, IA).",
+  { id:"maif", title:"MAIF", tags:["Outils métiers","Design system"], image:"/images/maif.svg", summary:"Évolution des outils métiers au sein de la DSI de la MAIF.", description:"Mission en cours au sein de la DSI de la MAIF (via UX Republic). Travail centré sur l’optimisation d’outils métiers : co-construction avec les équipes projet, contribution au design system, attention continue à l’accessibilité et à l’éco-conception, participation aux réflexions collectives (pratiques, outillage, IA).",
     eyebrow:"Mission UX Republic",
     tagline:"Des outils du quotidien, repensés pour les équipes qui les utilisent chaque jour.",
     stats: [ { value:"3+", label:"Squads accompagnés" }, { value:"2026", label:"Mission en cours" }, { value:"100%", label:"Attention à l’accessibilité" } ],
@@ -287,7 +286,7 @@ CONTENT.fr.projects = [
     closing:"" }
 ];
 CONTENT.en.projects = [
-  { id:"skywise", title:"Skywise", tags:["Airbus","Ground ops"], image:gradientImg("#e0f2fe", "#2563eb"), summary:"Designing a ground operations management solution.", description:"Ongoing assignment at Skywise, Airbus’ digital services company, as a Product Designer via UX Republic. Designing a ground operations management solution.",
+  { id:"skywise", title:"Skywise", tags:["Airbus","Ground ops"], image:"/images/skywise.svg", summary:"Designing a ground operations management solution.", description:"Ongoing assignment at Skywise, Airbus’ digital services company, as a Product Designer via UX Republic. Designing a ground operations management solution.",
     eyebrow:"UX Republic assignment · Airbus",
     tagline:"Streamlining ground operations for Airbus’ digital company.",
     stats: [ { value:"Airbus", label:"Digital company" }, { value:"2026", label:"Ongoing assignment" }, { value:"Ground ops", label:"Domain" } ],
@@ -297,7 +296,7 @@ CONTENT.en.projects = [
       { heading:"Results", text:"To be completed." }
     ],
     closing:"A mission at the heart of ground operations." },
-  { id:"maif", title:"MAIF", tags:["Internal tools","Design system"], image:"/images/logomaif.webp", summary:"Evolving internal tools within MAIF’s IT department.", description:"Ongoing assignment via UX Republic. Focus on internal tools, co-design with project teams, design-system contributions, accessibility & eco-design, and collective practice/AI discussions.",
+  { id:"maif", title:"MAIF", tags:["Internal tools","Design system"], image:"/images/maif.svg", summary:"Evolving internal tools within MAIF’s IT department.", description:"Ongoing assignment via UX Republic. Focus on internal tools, co-design with project teams, design-system contributions, accessibility & eco-design, and collective practice/AI discussions.",
     eyebrow:"UX Republic assignment",
     tagline:"Everyday tools, rebuilt for the teams who rely on them every day.",
     stats: [ { value:"3+", label:"Squads supported" }, { value:"2026", label:"Ongoing assignment" }, { value:"100%", label:"Accessibility-first" } ],
@@ -580,8 +579,8 @@ function ProjectCard({ p, navigate, isActive }) {
     var py = (e.clientY - r.top) / r.height;
     el.style.setProperty("--mx", (px * 100).toFixed(1) + "%");
     el.style.setProperty("--my", (py * 100).toFixed(1) + "%");
-    el.style.setProperty("--rx", ((0.5 - py) * 11).toFixed(2) + "deg");
-    el.style.setProperty("--ry", ((px - 0.5) * 11).toFixed(2) + "deg");
+    el.style.setProperty("--rx", ((0.5 - py) * 18).toFixed(2) + "deg");
+    el.style.setProperty("--ry", ((px - 0.5) * 18).toFixed(2) + "deg");
   }
   function resetTilt() {
     var el = ref.current;
@@ -591,7 +590,7 @@ function ProjectCard({ p, navigate, isActive }) {
   }
 
   return (
-    <div className="h-full [perspective:1000px]">
+    <div className="h-full [perspective:800px]">
       <Link
         ref={ref}
         to={"/projects/" + p.id}
@@ -614,7 +613,7 @@ function ProjectCard({ p, navigate, isActive }) {
           withViewTransition(navigate, "/projects/" + p.id, [cardEl, imgEl]);
         }}
         style={isActive ? { viewTransitionName: "project-card-" + p.id } : undefined}
-        className="tv-card group relative flex h-full flex-col overflow-hidden rounded-2xl border border-black/10 dark:border-white/10 bg-white dark:bg-neutral-900 shadow-sm ring-1 ring-black/5 dark:ring-white/5 hover:shadow-xl hover:shadow-black/[0.08] dark:hover:shadow-black/40"
+        className="tv-card group relative flex h-full flex-col overflow-hidden rounded-2xl border border-black/10 dark:border-white/10 bg-white dark:bg-neutral-900 ring-1 ring-black/5 dark:ring-white/5 hover:shadow-lg hover:shadow-black/[0.05] dark:hover:shadow-black/25"
       >
         <img
           src={p.image}
@@ -686,36 +685,17 @@ function Home({ lang, setLang, theme, setTheme, open, setOpen }) {
         </div>
 
         <SectionRow label={t.labels.about} isOpen={open === "about"} onToggle={() => setOpen(open === "about" ? null : "about")}>
-          <div className="grid grid-cols-1 items-start gap-10 sm:grid-cols-[minmax(150px,200px)_1fr]">
-            <div className="pr-4">
+          <div className="grid grid-cols-1 items-start gap-10 sm:grid-cols-[minmax(150px,220px)_1fr]">
+            <div>
               <img src={t.about.photo} alt={"Portrait de " + t.about.name} className="photo-square ring-1 ring-black/10 dark:ring-white/10" />
             </div>
-            <div className="space-y-8">
-              <div>
-                <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight">{t.about.name}</h2>
-                <p className="mt-1 text-sm sm:text-base text-black/60 dark:text-white/60">{t.about.role}</p>
-              </div>
-              <div className="space-y-4">
+            <div>
+              <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight">{t.about.name}</h2>
+              <p className="mt-1 text-sm sm:text-base text-black/60 dark:text-white/60">{t.about.role}</p>
+              <div className="mt-6 space-y-4">
                 {t.about.bio.map((p, i) => (
                   <p key={i} className="max-w-prose text-sm sm:text-[1.02rem] leading-relaxed text-black/80 dark:text-white/80">{p}</p>
                 ))}
-              </div>
-              <div className="flex flex-wrap gap-4">
-                <button onClick={() => { try { var a = atob(EMAIL_B64); window.location.href = "mailto:" + a; } catch(e){} }} className="inline-flex items-center gap-2 rounded-full border border-black/10 dark:border-white/10 px-4 py-2 text-sm font-medium shadow-sm hover:shadow-md transition bg-white/90 dark:bg-white/5 backdrop-blur">
-                  <Mail size={16} /> {t.labels.sayHello}
-                </button>
-                <a href={t.about.contact.linkedin} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full border border-black/10 dark:border-white/10 px-4 py-2 text-sm font-medium shadow-sm hover:shadow-md transition bg-white/90 dark:bg-white/5 backdrop-blur">
-                  <Linkedin size={16} /> LinkedIn
-                </a>
-                <a href={"tel:+33" + (t.about.contact.phone || "").replace(/\D/g,'')} className="inline-flex items-center gap-2 rounded-full border border-black/10 dark:border-white/10 px-4 py-2 text-sm font-medium shadow-sm hover:shadow-md transition bg-white/90 dark:bg-white/5 backdrop-blur">
-                  <Phone size={16} /> {t.about.contact.phone}
-                </a>
-              </div>
-              <div>
-                <h3 className="mb-2 text-base font-medium">{t.labels.previousWork}</h3>
-                <ul className="space-y-1 text-sm text-black/70 dark:text-white/70">
-                  {t.about.previousWork.map((line, idx) => (<li key={idx}>• {line}</li>))}
-                </ul>
               </div>
             </div>
           </div>
@@ -775,12 +755,12 @@ function ProjectPage({ lang }) {
   return (
     <div
       key={id}
-      className="min-h-dvh w-full rounded-2xl border border-white bg-white dark:border-neutral-950 dark:bg-neutral-950"
+      className="min-h-dvh w-full bg-white dark:bg-neutral-950"
       style={{ viewTransitionName: "project-card-" + project.id }}
     >
       <div className={slideDirRef.current === "next" ? "slide-in-next" : slideDirRef.current === "prev" ? "slide-in-prev" : (skipEntranceRef.current ? "" : "page-content")}>
         <div className="mx-auto max-w-4xl px-4 pt-16">
-          <div className="mb-6 flex items-center justify-between">
+          <div className="mb-12 flex items-center justify-between">
             <button onClick={() => { pendingHomeCardId = project.id; withViewTransition(navigate, "/"); }} className="inline-flex items-center gap-2 rounded-full border border-black/10 dark:border-white/10 bg-white/70 dark:bg-white/10 px-4 py-2 text-sm font-medium backdrop-blur-sm">
               <ArrowLeft size={16} /> {t.labels.back}
             </button>
@@ -804,75 +784,46 @@ function ProjectPage({ lang }) {
             </div>
           </div>
 
-          {/* Hero */}
-          <div className="max-w-2xl pb-10 pt-4 text-left sm:pb-14 sm:pt-8">
-            <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl md:text-6xl">{project.title}</h1>
-            {project.tagline ? (
-              <p className="mt-2 max-w-xl text-lg leading-relaxed text-black/60 dark:text-white/60 sm:text-xl">{project.tagline}</p>
+          {/* Article header — Newsroom style: eyebrow, headline, deck */}
+          <header className="mx-auto max-w-[680px] pt-2">
+            {project.eyebrow ? (
+              <p className="text-sm font-semibold uppercase tracking-[0.14em] text-black/50 dark:text-white/50">{project.eyebrow}</p>
             ) : null}
-          </div>
+            <h1 className="mt-3 text-4xl font-semibold leading-[1.05] tracking-tight sm:text-5xl md:text-[3.5rem]">{project.title}</h1>
+            {project.tagline ? (
+              <p className="mt-4 text-xl leading-relaxed text-black/55 dark:text-white/55 sm:text-2xl">{project.tagline}</p>
+            ) : null}
+          </header>
 
-          {/* Hero image, floating on a soft backdrop */}
-          <div className="relative">
-            <div className="absolute inset-6 -z-10 rounded-3xl bg-black/[0.03] blur-2xl dark:bg-white/[0.04]" aria-hidden="true" />
+          {/* Lead image */}
+          <figure className="mt-10 sm:mt-14">
             <img
               src={project.image}
-              alt="aperçu"
+              alt={project.title}
               style={{ viewTransitionName: "project-img-" + project.id }}
-              className="aspect-[16/10] w-full rounded-2xl object-cover shadow-2xl shadow-black/10 ring-1 ring-black/5 dark:shadow-black/40 dark:ring-white/10"
+              className="aspect-[16/9] w-full rounded-2xl object-cover ring-1 ring-black/5 dark:ring-white/10"
             />
-          </div>
+          </figure>
 
-          {/* Big statement */}
-          <div className="mx-auto max-w-2xl py-16 text-center sm:py-24">
-            <p className="text-2xl font-semibold leading-snug tracking-tight sm:text-3xl md:text-4xl">{project.summary}</p>
-          </div>
-        </div>
+          {/* Article body */}
+          <div className="mx-auto mt-12 max-w-[680px] pb-24 sm:mt-16 sm:pb-32">
+            {project.summary ? (
+              <p className="text-xl font-medium leading-relaxed text-black/80 dark:text-white/85 sm:text-2xl sm:leading-relaxed">{project.summary}</p>
+            ) : null}
 
-        {/* Stats band — full-bleed, tinted, to break the page into an Apple-like rhythm */}
-        {(project.stats || []).length ? (
-          <div className="border-y border-black/10 bg-black/[0.02] dark:border-white/10 dark:bg-white/[0.03]">
-            <div className="mx-auto grid max-w-4xl grid-cols-1 divide-y divide-black/10 px-4 dark:divide-white/10 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-              {project.stats.map((s, i) => (
-                <div key={i} className="px-2 py-10 text-center sm:py-14">
-                  <p className="text-4xl font-semibold tracking-tight sm:text-5xl">{s.value}</p>
-                  <p className="mt-3 text-sm text-black/50 dark:text-white/50">{s.label}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        ) : null}
+            {(project.sections || []).map((s, i) => (
+              <section key={i} className="mt-12">
+                <h2 className="text-2xl font-semibold tracking-tight sm:text-[1.7rem]">{s.heading}</h2>
+                <p className="mt-3 text-[1.05rem] leading-relaxed text-black/70 dark:text-white/70 sm:text-lg sm:leading-[1.75]">{s.text}</p>
+              </section>
+            ))}
 
-        {/* Detail sections, spec-sheet style */}
-        {(project.sections || []).length ? (
-          <div className="mx-auto max-w-4xl px-4">
-            <div className="space-y-14 py-16 sm:space-y-20 sm:py-24">
-              {project.sections.map((s, i) => (
-                <div key={i} className="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,220px)_1fr] sm:gap-12">
-                  <h2 className="text-sm font-medium uppercase tracking-[0.15em] text-black/40 dark:text-white/40">{s.heading}</h2>
-                  <p className="max-w-prose text-xl leading-relaxed tracking-tight sm:text-2xl">{s.text}</p>
-                </div>
-              ))}
-            </div>
+            {project.closing ? (
+              <blockquote className="mt-16 border-l-2 border-black/20 pl-6 text-2xl font-semibold leading-snug tracking-tight text-black/90 dark:border-white/25 dark:text-white/90 sm:mt-20 sm:text-[1.9rem]">
+                {project.closing}
+              </blockquote>
+            ) : null}
           </div>
-        ) : null}
-
-        {/* Closing statement band */}
-        {project.closing ? (
-          <div className="border-y border-black/10 bg-black/[0.02] dark:border-white/10 dark:bg-white/[0.03]">
-            <div className="mx-auto max-w-4xl px-4 py-16 text-center sm:py-24">
-              <p className="mx-auto max-w-lg text-2xl font-semibold tracking-tight sm:text-3xl">{project.closing}</p>
-            </div>
-          </div>
-        ) : null}
-
-        {/* Closing visual */}
-        <div className="mx-auto max-w-4xl px-4 py-16">
-          <img
-            src={project.image}
-            alt="aperçu"
-            className="aspect-[21/9] w-full rounded-2xl object-cover ring-1 ring-black/5 dark:ring-white/10"
-          />
         </div>
       </div>
     </div>
@@ -916,10 +867,27 @@ export default function App() {
     };
   }, []);
 
+  // Manual theme toggle → a simple, elegant site-wide colour cross-fade. Enable
+  // the transition (theme-cross) just before flipping the theme so every element
+  // eases between light/dark together, then drop it once the fade is done.
+  var themeCrossTimerRef = useRef(0);
   function changeTheme(next) {
     manualThemeRef.current = true;
+    if (!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)) {
+      document.documentElement.classList.add("theme-cross");
+      window.clearTimeout(themeCrossTimerRef.current);
+      themeCrossTimerRef.current = window.setTimeout(function () {
+        document.documentElement.classList.remove("theme-cross");
+      }, 650);
+    }
     setTheme(next);
   }
+  useEffect(function () {
+    return function () {
+      window.clearTimeout(themeCrossTimerRef.current);
+      document.documentElement.classList.remove("theme-cross");
+    };
+  }, []);
 
   // Split-flap text animation on language change. The lang-scramble class is set
   // in changeLang BEFORE the state update so the remounting page reads it and
