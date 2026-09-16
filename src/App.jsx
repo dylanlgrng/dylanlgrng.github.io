@@ -700,6 +700,11 @@ function PhotoCarousel() {
     var raf = 0;
     var lastInteract = 0;
     var speed = 0.5; // px per frame (~30px/s at 60fps)
+    // Accumulate the position as a float in JS. Safari rounds `scrollLeft` to an
+    // integer, so writing `scrollLeft += 0.5` there rounds back to 0 every frame
+    // and the strip never moves. Keeping our own float and assigning it lets the
+    // integer scrollLeft still tick forward as the accumulator crosses each pixel.
+    var pos = el.scrollLeft || 0;
 
     function poke() { lastInteract = performance.now(); }
     el.addEventListener("wheel", poke, { passive: true });
@@ -710,10 +715,17 @@ function PhotoCarousel() {
     function tick(now) {
       var half = el.scrollWidth / 2; // width of one PHOTOS set (list is duplicated)
       if (half > 0) {
-        if (!reduce && now - lastInteract > 1200) el.scrollLeft += speed;
-        // Seamless forward loop: once we've scrolled past one full set, jump
-        // back by exactly that set — identical pixels, so no visible seam.
-        if (el.scrollLeft >= half) el.scrollLeft -= half;
+        if (!reduce && now - lastInteract > 1200) {
+          pos += speed;
+          // Seamless forward loop: once past one full set, jump back by exactly
+          // that set — identical pixels, so no visible seam.
+          if (pos >= half) pos -= half;
+          el.scrollLeft = pos;
+        } else {
+          // While the visitor is scrolling, follow their position so auto-scroll
+          // resumes smoothly from where they left off.
+          pos = el.scrollLeft;
+        }
       }
       raf = requestAnimationFrame(tick);
     }
