@@ -11,6 +11,9 @@
 }
 
 html, body, #root { height: 100%; }
+/* Full-bleed elements (photo carousel) may use 100vw; keep that from ever
+   producing a horizontal page scrollbar. */
+html, body { overflow-x: hidden; }
 
 /* Light/dark toggle — a simple, elegant site-wide colour cross-fade. The
    .theme-cross class is added for the duration of the swap (see changeTheme) so
@@ -40,6 +43,23 @@ html.theme-cross * {
 .accordion-inner {
   overflow: hidden;
   min-height: 0;
+  /* Span the full viewport so the clip box is wide enough to never cut the
+     full-bleed photo carousel on the sides, while `overflow:hidden` still clips
+     vertically (drives the height animation AND keeps closed sections out of the
+     page's scroll height — no phantom vertical scrollbar). Content is re-inset
+     below so text and cards stay aligned with the rest of the page. */
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+}
+/* Re-inset the content to the page's centered column (mirrors the outer
+   `max-w-6xl px-4 sm:px-6` wrapper) so it aligns with the section headers. */
+.accordion-content {
+  max-width: 72rem;
+  margin-inline: auto;
+  padding-inline: 1rem;
+}
+@media (min-width: 640px) {
+  .accordion-content { padding-inline: 1.5rem; }
 }
 /* Once fully open, stop clipping so hover shadows/tilt on the edge cards aren't
    cut into a hard line at the container edge (see SectionRow's `settled` state). */
@@ -157,4 +177,93 @@ html.theme-cross * {
   .slide-in-next, .slide-in-prev { animation: none !important; }
   .tv-card { transform: none !important; transition: box-shadow 500ms var(--ease-out) !important; }
   .tv-shine { display: none; }
+  .photo-track { animation: none !important; }
+  .photo-marquee { overflow-x: auto; }
 }
+
+/* --- Argentique photo carousel (slow horizontal marquee) --- */
+.photo-marquee {
+  position: relative;
+  /* full-bleed: span the whole viewport width so photos run past the page
+     gutters and off both edges, independent of the container's own width */
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  /* native horizontal scrolling (touch + trackpad); the slow auto-advance is
+     driven in JS so the two coexist. Scrollbar hidden for a clean strip. */
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  /* room for the hover lift + shadow so they aren't clipped by overflow-y */
+  padding-block: 12px;
+}
+.photo-marquee::-webkit-scrollbar { display: none; }
+.photo-track {
+  display: flex;
+  width: max-content;
+  gap: 14px;
+}
+.photo-thumb {
+  flex: 0 0 auto;
+  height: 9rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  border-radius: 12px;
+  overflow: hidden;
+  cursor: pointer;
+  line-height: 0;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+  transition: transform 300ms var(--ease-out);
+}
+@media (min-width: 640px) { .photo-thumb { height: 10.5rem; } }
+.photo-thumb:hover { transform: translateY(-3px); }
+.photo-thumb img {
+  height: 100%;
+  width: auto;
+  object-fit: cover;
+  display: block;
+  user-select: none;
+}
+
+/* Lightbox */
+.photo-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(0, 0, 0, 0.82);
+  cursor: zoom-out;
+  animation: photo-fade 220ms var(--ease-out);
+}
+@keyframes photo-fade { from { opacity: 0; } to { opacity: 1; } }
+.photo-lightbox-img {
+  max-width: min(94vw, 1600px);
+  max-height: 90vh;
+  object-fit: contain;
+  border-radius: 6px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+  cursor: default;
+}
+.photo-lightbox-close {
+  position: fixed;
+  top: 18px;
+  right: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  width: 40px;
+  border: 0;
+  border-radius: 999px;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.14);
+  cursor: pointer;
+  transition: background 200ms var(--ease-out);
+}
+.photo-lightbox-close:hover { background: rgba(255, 255, 255, 0.26); }

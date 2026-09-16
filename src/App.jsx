@@ -1,7 +1,15 @@
 import React, { useRef, useState, useEffect, useLayoutEffect } from "react";
-import { flushSync } from "react-dom";
+import { flushSync, createPortal } from "react-dom";
 import { HashRouter, Routes, Route, Link, useParams, useNavigate } from "react-router-dom";
-import { ChevronLeft, ChevronRight, ArrowLeft, Plus, Minus, Sun, Moon, Info } from "lucide-react";
+import { ChevronLeft, ChevronRight, ArrowLeft, Plus, Minus, Sun, Moon, Info, X } from "lucide-react";
+
+// Argentique photos (Canon AE-1). Language-neutral. Two eco-friendly WebP sizes:
+// a lightweight thumbnail for the scrolling strip, a larger one loaded only on
+// click (lightbox). Originals live outside /public so they are never deployed.
+const PHOTOS = Array.from({ length: 12 }, (_, i) => {
+  const n = String(i + 1).padStart(2, "0");
+  return { thumb: "/images/photos/thumb/photo-" + n + ".webp", full: "/images/photos/full/photo-" + n + ".webp" };
+});
 
 // Set right before navigating back to "/" so Home knows which single card's
 // image should carry the shared view-transition-name (see Home below) — the
@@ -43,18 +51,6 @@ function navigateSlide(navigate, to, direction) {
 }
 function isPlainClick(e) {
   return !(e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey);
-}
-
-// Placeholder card visual for projects that don't have a screenshot yet
-// (Skywise + the three to-be-filled cards). A soft diagonal gradient as a data
-// URI, so it plugs into the exact same <img> the real screenshots use and rides
-// the view transition unchanged. Swap for a real /images/*.webp when available.
-function gradientImg(from, to) {
-  var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600">' +
-    '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">' +
-    '<stop offset="0" stop-color="' + from + '"/><stop offset="1" stop-color="' + to + '"/>' +
-    '</linearGradient></defs><rect width="800" height="600" fill="url(#g)"/></svg>';
-  return "data:image/svg+xml," + encodeURIComponent(svg);
 }
 
 // Language-switch "split-flap" effect, like a station departure board: every
@@ -131,7 +127,20 @@ const CONTENT = {
       about: "À propos", projects: "Projets",
       previousWork: "Expériences récentes", sayHello: "Dire bonjour", back: "Retour",
       prevProject: "Projet précédent", nextProject: "Projet suivant",
-      info: "Éco‑conçu à Bordeaux en 2026 : aucun tracker ni script tiers, polices système (pas de police web à télécharger), hébergement 100 % statique sur GitHub Pages, bundle JavaScript minimal (React + une seule librairie d'icônes). Codé avec Claude Sonnet 5 (Anthropic)."
+      info: {
+        intro: "Ce portfolio a été éco‑conçu à Bordeaux en 2026.",
+        detail: "Aucun tracker, cookie ni police web, un hébergement 100 % statique et un code JavaScript minimal. Les photos, servies en WebP à la bonne taille, ne se chargent qu'à l'ouverture d'une section — une première visite ne pèse qu'environ 70 Ko.",
+        buildLead: "Sa conception technique à partir de maquettes Figma avec Opus 4.8 a consommé environ",
+        buildTokens: "120 000 tokens",
+        buildKwh: "0,01 kWh",
+        buildCo2: "3 g de CO₂",
+        buildConn: "et",
+        co2Lead: "Une visite consomme environ",
+        co2Value: "0,03 g de CO₂",
+        co2Tail: "— à peu près 10× moins qu'un simple e‑mail, et 60× moins qu'une page web moyenne (≈ 1,8 g).",
+        co2Note: "Estimation via le modèle Sustainable Web Design.",
+        footer: "Codé avec Claude Opus 4.8 (Anthropic)"
+      }
     },
     about: {
       name: "Dylan Lagrange",
@@ -141,6 +150,9 @@ const CONTENT = {
         "Actuellement Product Designer chez UX Republic à Bordeaux, en mission chez Skywise, filiale digitale d’Airbus, sur une solution de gestion des opérations sol.",
         "Au fil de mes missions, j’accompagne l’évolution des outils avec les équipes projet, contribue aux design systems et participe aux réflexions sur nos pratiques (accessibilité, éco‑conception, intelligence artificielle)."
       ],
+      photography: {
+        text: "La photo argentique est un de mes passe‑temps favoris. Avec un Canon AE‑1 en tout manuel, le plus souvent en Ultramax ou en Portra 400. Voici quelques photos prises entre Munich, l’Ariège, le Cap Ferret et Biscarrosse."
+      },
       previousWork: [
         "MAIF (2024–2026) — Product designer en mission au sein de la DSI, transverse sur plusieurs squads (correspondance multicanal, gestion électronique des documents, téléphonie)",
         "Kairos Agency (2021–2024) — Product designer en agence digitale"
@@ -154,7 +166,20 @@ const CONTENT = {
       about: "About me", projects: "Projects",
       previousWork: "Previous work", sayHello: "Say hello", back: "Back",
       prevProject: "Previous project", nextProject: "Next project",
-      info: "Eco‑designed in Bordeaux in 2026: no third‑party trackers or scripts, system fonts (no webfont to download), 100% static hosting on GitHub Pages, minimal JavaScript bundle (React + a single icon library). Coded with Claude Sonnet 5 (Anthropic)."
+      info: {
+        intro: "This portfolio was eco‑designed in Bordeaux in 2026.",
+        detail: "No trackers, cookies or webfonts, 100% static hosting and minimal JavaScript. Photos are served as right‑sized WebP and load only when you open a section — a first visit weighs only about 70 KB.",
+        buildLead: "Its technical build from Figma mockups with Opus 4.8 used about",
+        buildTokens: "120,000 tokens",
+        buildKwh: "0.01 kWh",
+        buildCo2: "3 g of CO₂",
+        buildConn: "and",
+        co2Lead: "A visit uses about",
+        co2Value: "0.03 g of CO₂",
+        co2Tail: "— roughly 10× less than a single email, and 60× less than an average web page (≈ 1.8 g).",
+        co2Note: "Estimated with the Sustainable Web Design model.",
+        footer: "Coded with Claude Opus 4.8 (Anthropic)"
+      }
     },
     about: {
       name: "Dylan Lagrange",
@@ -164,6 +189,9 @@ const CONTENT = {
         "Currently Product Designer at UX Republic in Bordeaux, on assignment with Skywise, an Airbus digital services company, working on a ground operations management solution.",
         "Across my assignments, I help evolve tools with project teams, contribute to design systems, and join discussions on our practices (accessibility, eco‑design, AI)."
       ],
+      photography: {
+        text: "Film photography is one of my favorite hobbies. Shot on a Canon AE‑1, fully manual, most often on Ultramax or Portra 400. Here are a few photos taken between Munich, the Ariège, Cap Ferret and Biscarrosse."
+      },
       previousWork: [
         "MAIF (2024–2026) — Product designer on assignment within the IT department, cross-squad (multichannel correspondence, document management, telephony)",
         "Kairos Agency (2021–2024) — Product designer in a digital agency"
@@ -176,224 +204,120 @@ const CONTENT = {
 
 // Projects (Skywise first)
 CONTENT.fr.projects = [
-  { id:"skywise", title:"Skywise", tags:["Airbus","Opérations sol"], image:"/images/skywise.svg", summary:"Design d’une solution de gestion des opérations sol.", description:"Mission en cours chez Skywise, la filiale digitale d’Airbus, en tant que Product Designer via UX Republic. Conception d’une solution de gestion des opérations sol.",
-    eyebrow:"Mission UX Republic · Airbus",
-    tagline:"Fluidifier les opérations au sol, pour la filiale digitale d’Airbus.",
-    stats: [ { value:"Airbus", label:"Filiale digitale" }, { value:"2026", label:"Mission en cours" }, { value:"Opérations sol", label:"Domaine métier" } ],
-    sections: [
-      { heading:"Contexte", text:"Mission en cours chez Skywise, la filiale digitale d’Airbus, via UX Republic. Product design sur une solution de gestion des opérations sol." },
-      { heading:"Ma contribution", text:"À compléter — conception d’interfaces, recherche utilisateur et contribution continue au produit." },
-      { heading:"Résultats", text:"À compléter." }
-    ],
-    closing:"Une mission au cœur des opérations aériennes." },
-  { id:"maif", title:"MAIF", tags:["Outils métiers","Design system"], image:"/images/maif.svg", summary:"Évolution des outils métiers au sein de la DSI de la MAIF.", description:"Mission en cours au sein de la DSI de la MAIF (via UX Republic). Travail centré sur l’optimisation d’outils métiers : co-construction avec les équipes projet, contribution au design system, attention continue à l’accessibilité et à l’éco-conception, participation aux réflexions collectives (pratiques, outillage, IA).",
-    eyebrow:"Mission UX Republic",
-    tagline:"Des outils du quotidien, repensés pour les équipes qui les utilisent chaque jour.",
-    stats: [ { value:"3+", label:"Squads accompagnés" }, { value:"2026", label:"Mission en cours" }, { value:"100%", label:"Attention à l’accessibilité" } ],
-    sections: [
-      { heading:"Contexte", text:"Mission en cours au sein de la DSI de la MAIF, via UX Republic, sur plusieurs squads transverses : correspondance multicanal, gestion électronique des documents, téléphonie." },
-      { heading:"Ma contribution", text:"Co-construction avec les équipes projet, contribution continue au design system, attention à l’accessibilité et à l’éco-conception à chaque étape." },
-      { heading:"Vie d’équipe", text:"Participation aux réflexions collectives de l’équipe design : pratiques, outillage, intelligence artificielle." }
-    ],
-    closing:"Une collaboration continue, au service d’outils plus simples." },
-  { id:"engagenow", title:"EngageNow", tags:["E-learning","Back-office"], image:"/images/engagenow.webp", summary:"Refonte pour engager, simplifier et harmoniser.", description:"Plateforme e-learning WeNow/Kairos (BtoBtoU). Enjeux : faible rétention, complexité d’arborescence, wording, abandon en cours et incohérences (absence de DS). Solutions : simplification de l’interface, design system, contenus pédagogiques enrichis, gamification, vocabulaire clarifié; refonte accueil/fiches/suivi progression.",
-    eyebrow:"E-learning",
-    tagline:"Apprendre ne devrait jamais donner envie d’abandonner.",
-    stats: [ { value:"BtoBtoU", label:"Modèle de plateforme" }, { value:"3", label:"Parcours repensés" }, { value:"1", label:"Design system créé" } ],
-    sections: [
-      { heading:"Enjeux", text:"Plateforme e-learning WeNow/Kairos (BtoBtoU) : faible rétention, arborescence complexe, wording confus, abandons en cours de parcours et incohérences visuelles faute de design system." },
-      { heading:"Solutions", text:"Simplification de l’interface, création d’un design system, contenus pédagogiques enrichis, gamification et vocabulaire clarifié." },
-      { heading:"Résultats", text:"Refonte de l’accueil, des fiches de cours et du suivi de progression pour un parcours plus engageant." }
-    ],
-    closing:"Un parcours plus clair, du premier clic à la dernière leçon." },
-  { id:"ninjae", title:"Ninjaé", tags:["Micro-entreprises","BPCE"], image:"/images/ninjae.webp", summary:"Du cadrage à l’UI, un SaaS accessible et efficace.", description:"SaaS pour micro-entreprises. Recherche et ateliers, design system, UI desktop & mobile. Fonctionnalités clés : connexion bancaire, connexion URSSAF, partie commerciale (devis/factures/clients), pilotage (achats/recettes).",
-    eyebrow:"SaaS BPCE",
-    tagline:"La paperasse des micro-entrepreneurs, enfin simplifiée.",
-    stats: [ { value:"2", label:"Connexions bancaires automatisées" }, { value:"Desktop + Mobile", label:"UI pensée pour les deux" }, { value:"1", label:"Design system dédié" } ],
-    sections: [
-      { heading:"Contexte", text:"SaaS destiné aux micro-entrepreneurs, du cadrage à l’UI : recherche utilisateur, ateliers de conception, design system pour desktop et mobile." },
-      { heading:"Fonctionnalités clés", text:"Connexion bancaire et URSSAF automatisées, partie commerciale (devis, factures, clients) et pilotage financier (achats, recettes)." },
-      { heading:"Résultats", text:"Une plateforme accessible et efficace pensée pour simplifier le quotidien administratif des micro-entreprises." }
-    ],
-    closing:"Du cadrage à l’interface, une plateforme pensée pour durer." },
-  { id:"kairos-blue", title:"Kairos Blue", tags:["CMS","LMS","EMS","Back-office"], image:"/images/kairosblue.webp", summary:"Plateforme unifiée, éco-conçue et versionnée.", description:"Plateforme tout-en-un pour centraliser des fonctions agence. Design system robuste; collaboration dev/DA/commercial. Impacts : versionnage, réduction des temps de conception/développement, cohérence multi-supports; déploiements multiples.",
-    eyebrow:"Plateforme agence",
-    tagline:"Un seul outil pour piloter toute une agence.",
-    stats: [ { value:"4", label:"Briques unifiées (CMS/LMS/EMS/BO)" }, { value:"x2", label:"Vitesse de déploiement" }, { value:"Multi", label:"Clients déployés" } ],
-    sections: [
-      { heading:"Contexte", text:"Plateforme tout-en-un pensée pour centraliser les fonctions d’une agence digitale (CMS, LMS, EMS et back-office)." },
-      { heading:"Approche", text:"Design system robuste construit en étroite collaboration entre développeurs, DA et équipes commerciales." },
-      { heading:"Résultats", text:"Versionnage des composants, réduction des temps de conception et développement, cohérence multi-supports et déploiements multiples chez différents clients." }
-    ],
-    closing:"Un design system pensé pour grandir avec l’agence." },
-  { id:"mon-service-rh", title:"Mon Service RH", tags:["RH","Back-office"], image:"/images/MSRH.webp", summary:"Une solution RH pour TPE/PME, pensée durable.", description:"Plateforme financée par la Région NA pour WeJob : plateforme principale, espace prestataires/institutions, tunnel de paiement, BO sur-mesure. Parcours conçus avec une forte attention accessibilité (RGAA) et éco-conception.",
-    eyebrow:"Région Nouvelle-Aquitaine",
-    tagline:"Les ressources humaines, accessibles à toutes les petites entreprises.",
-    stats: [ { value:"RGAA", label:"Accessibilité au cœur du projet" }, { value:"3", label:"Espaces distincts" }, { value:"Éco-conçu", label:"Pensé pour durer" } ],
-    sections: [
-      { heading:"Contexte", text:"Plateforme financée par la Région Nouvelle-Aquitaine pour WeJob, à destination des TPE/PME : plateforme principale, espace prestataires/institutions et tunnel de paiement." },
-      { heading:"Approche", text:"Back-office sur-mesure et parcours conçus avec une forte attention portée à l’accessibilité (RGAA) et à l’éco-conception." },
-      { heading:"Résultats", text:"Une solution RH pensée pour durer, accessible au plus grand nombre." }
-    ],
-    closing:"Une plateforme pensée pour être utile, longtemps." },
-  { id:"ffbad", title:"FFBaD", tags:["Site fédéral","Back-office"], image:"/images/ffbad.webp", summary:"Refonte pour Paris 2024, DS sur-mesure, BO éco-conçu.", description:"Objectifs : porte d’entrée de l’écosystème digital, attirer de nouveaux licenciés. Travail sur cibles/objectifs, parcours, structure, design system avec DA; back-office éco-conçu; nombreuses fonctionnalités (licenciés, clubs, boutique, presse…).",
-    eyebrow:"Fédération Française de Badminton",
-    tagline:"La porte d’entrée d’un sport en pleine dynamique olympique.",
-    stats: [ { value:"2024", label:"Portée par Paris 2024" }, { value:"4+", label:"Univers fonctionnels" }, { value:"Éco-conçu", label:"Back-office sobre" } ],
-    sections: [
-      { heading:"Contexte", text:"Refonte du site fédéral à l’occasion de la dynamique Paris 2024 : porte d’entrée de tout l’écosystème digital et levier pour attirer de nouveaux licenciés." },
-      { heading:"Approche", text:"Travail sur les cibles et objectifs, les parcours et la structure, design system construit avec la DA." },
-      { heading:"Résultats", text:"Back-office éco-conçu et de nombreuses fonctionnalités : gestion des licenciés, des clubs, boutique en ligne, espace presse." }
-    ],
-    closing:"Un site à la hauteur de l’ambition olympique du badminton français." },
-  { id:"pacte-onu", title:"Pacte mondial des Nations Unies", tags:["Site vitrine","Espace membre"], image:"/images/PMRF.webp", summary:"Informer le public et outiller les membres.", description:"Conception d’un espace membre complet : partage de documents, annuaire, blog; travail sur l’accessibilité du site vitrine; forte collaboration marketing/dev.",
-    eyebrow:"Réseau France",
-    tagline:"Informer, rassembler, outiller : un espace pour tout un réseau.",
-    stats: [ { value:"1", label:"Espace membre complet" }, { value:"Annuaire", label:"+ documents + blog" }, { value:"A11y", label:"Accessibilité du site vitrine" } ],
-    sections: [
-      { heading:"Contexte", text:"Site vitrine et espace membre pour le Pacte mondial des Nations Unies, réseau français." },
-      { heading:"Approche", text:"Conception d’un espace membre complet : partage de documents, annuaire des membres, blog. Attention particulière portée à l’accessibilité du site vitrine." },
-      { heading:"Résultats", text:"Une collaboration étroite avec les équipes marketing et développement pour livrer un outil clair et accessible." }
-    ],
-    closing:"Un outil clair, pensé pour un réseau engagé." },
-  { id:"finaqui", title:"Finaqui", tags:["Extranet","Back-office"], image:"/images/finaqui.webp", summary:"Automatiser des workflows et fluidifier la collaboration.", description:"Extranet pour un fonds d’investissement régional : suivi de projets, candidatures, pitchs/décisions, permissions d’accès. Interviews/ateliers, wireframes/protos, UI; développement sur Kairos Blue.",
-    eyebrow:"Fonds d’investissement régional",
-    tagline:"Suivre un investissement, de la candidature à la décision.",
-    stats: [ { value:"Kairos Blue", label:"Développé sur notre plateforme" }, { value:"1", label:"Extranet centralisé" }, { value:"Fin", label:"Permissions d’accès" } ],
-    sections: [
-      { heading:"Contexte", text:"Extranet pour un fonds d’investissement régional : suivi de projets, candidatures, pitchs et décisions, gestion fine des permissions d’accès." },
-      { heading:"Approche", text:"Interviews et ateliers avec les parties prenantes, wireframes et prototypes, UI finale." },
-      { heading:"Résultats", text:"Développement sur la plateforme Kairos Blue, pour des workflows automatisés et une collaboration fluidifiée." }
-    ],
-    closing:"Des workflows automatisés, une collaboration fluidifiée." },
-  { id:"projet-1", title:"Projet 1", tags:["À compléter"], image:gradientImg("#fce7f3", "#db2777"), summary:"Description à compléter.", description:"Contenu à compléter.",
-    eyebrow:"À compléter",
-    tagline:"Un nouveau projet à présenter bientôt.",
-    stats: [],
-    sections: [ { heading:"À compléter", text:"Contenu à venir." } ],
-    closing:"" },
-  { id:"projet-2", title:"Projet 2", tags:["À compléter"], image:gradientImg("#dcfce7", "#16a34a"), summary:"Description à compléter.", description:"Contenu à compléter.",
-    eyebrow:"À compléter",
-    tagline:"Un nouveau projet à présenter bientôt.",
-    stats: [],
-    sections: [ { heading:"À compléter", text:"Contenu à venir." } ],
-    closing:"" },
-  { id:"projet-3", title:"Projet 3", tags:["À compléter"], image:gradientImg("#fef3c7", "#ea580c"), summary:"Description à compléter.", description:"Contenu à compléter.",
-    eyebrow:"À compléter",
-    tagline:"Un nouveau projet à présenter bientôt.",
-    stats: [],
-    sections: [ { heading:"À compléter", text:"Contenu à venir." } ],
-    closing:"" }
+  { id:"skywise", title:"Skywise", image:"/images/skywise.svg",
+    tagline:"Faire évoluer un outil métier dans un environnement aéronautique exigeant.",
+    sections:[
+      { label:"Contexte", text:"Skywise développe Command+, une plateforme unifiée pour la gestion des opérations sol des compagnies aériennes. L’enjeu : faire évoluer la solution pour qu’elle remplace progressivement un outil plus ancien, tout en répondant précisément aux besoins métiers des clients de Skywise." },
+      { label:"Démarche", text:"Intégré à l’équipe Design au sein d’une équipe projet dédiée à la solution sol, dans un environnement agile et intégralement en anglais, j’ai conçu de nouvelles fonctionnalités en collaboration étroite avec les équipes projet et les experts solutions. Un cadre aéronautique où la rigueur fonctionnelle et technique ne se négocie pas." },
+      { label:"Résultat", text:"Command+ s’est enrichie de fonctionnalités clés, plus proches des attentes réelles du terrain, ce qui a facilité la transition depuis l’ancien outil." }
+    ] },
+  { id:"maif", title:"MAIF", image:"/images/maif.svg",
+    tagline:"Améliorer les outils utilisés par des milliers de collaborateurs.",
+    sections:[
+      { label:"Contexte", text:"Au sein de la tribu Canaux et Flux de la DSI, les produits dont j’étais le designer (GED, téléphonie, correspondances multicanales) devaient être régulièrement optimisés pour coller aux usages réels des collaborateurs de la MAIF et aux objectifs business de l’entreprise." },
+      { label:"Démarche", text:"Designer référent intégré aux équipes projet, j’allais chercher les insights directement sur le terrain, j’animais des ateliers UX et des tests utilisateurs, et je co-construisais les solutions avec les PO, BA, développeurs et experts métiers. J’ai aussi fait évoluer le design system et les pratiques de l’équipage design, mentoré des designers juniors et alternants, et participé aux phases de cadrage et d’appels d’offres jusqu’à leur mise en œuvre dans nos produits." },
+      { label:"Résultat", text:"Cette approche transverse et de terrain m’a permis d’accompagner des projets d’envergure, de leur cadrage initial à leur intégration concrète, et de renforcer la cohérence des pratiques design au sein de l’équipe." }
+    ] },
+  { id:"engagenow", title:"Engage Now", image:"/images/engagenow.webp",
+    tagline:"Concevoir la plateforme e-learning climat de WeNow.",
+    sections:[
+      { label:"Contexte", text:"WeNow aide les entreprises à réduire leur empreinte carbone. Engage Now est sa plateforme e-learning destinée à leurs collaborateurs, déployée chez des clients comme CMA CGM et Engie. Le pari du produit : on change les comportements plus facilement par le jeu que par la contrainte." },
+      { label:"Mon rôle", text:"J’ai travaillé en binôme avec une didacticienne, en construisant l’interface et le contenu pédagogique en parallèle plutôt que l’un après l’autre. Une manière de faire qui a permis d’ajuster en continu la forme au fond, et d’obtenir un produit plus cohérent pour les apprenants." }
+    ] },
+  { id:"ninjae", title:"Ninjae", image:"/images/ninjae.webp",
+    tagline:"L’outil du groupe BPCE pour les autoentrepreneurs.",
+    sections:[
+      { label:"Contexte", text:"Face à la multiplication des startups ciblant les autoentrepreneurs, le groupe BPCE voulait proposer à ses clients bancaires un produit pour gérer leur activité : déclarations URSSAF, accès à des experts, suivi administratif au quotidien." },
+      { label:"Mon rôle", text:"Dans le cadre du programme Startup Studio de Kairos, j’ai participé à la création de l’identité visuelle et au design de la plateforme. L’objectif était de rendre des démarches administratives peu engageantes simples à comprendre et rapides à faire." }
+    ] },
+  { id:"kairos-blue", title:"Kairos Blue", image:"/images/kairosblue.webp",
+    tagline:"Le design system d’une plateforme éco-conçue et souveraine.",
+    sections:[
+      { label:"Contexte", text:"Kairos Blue est la plateforme développée par Kairos pour ses clients : une alternative éco-conçue et souveraine qui réunit CMS, LMS, EMS et back-office dans un même outil." },
+      { label:"Mon rôle", text:"J’ai conçu son design system et ses parcours, avec une contrainte claire : couvrir les exigences très différentes d’un client à l’autre sans multiplier les cas particuliers. Le versionnage des composants a réduit les temps de conception et de développement, et garanti la cohérence multi-supports sur l’ensemble des déploiements clients." }
+    ] },
+  { id:"mon-service-rh", title:"Mon Service RH", image:"/images/MSRH.webp",
+    tagline:"Le hub RH des TPE et PME de Nouvelle-Aquitaine.",
+    sections:[
+      { label:"Contexte", text:"Missionnée par la Région Nouvelle-Aquitaine, WeJob développait une plateforme pensée pour devenir le point d’entrée RH des TPE et PME du territoire : un outil intuitif, accessible et à faible empreinte carbone." },
+      { label:"Mon rôle", text:"J’ai travaillé sur l’identité graphique de la plateforme, colorée et modulaire, autour d’un logotype qui représente les trois piliers de l’écosystème : les entrepreneurs, les partenaires et l’équipe support. Un univers volontairement accueillant, pour une cible peu familière des outils RH." }
+    ] },
+  { id:"ffbad", title:"FFBAD", image:"/images/ffbad.webp",
+    tagline:"Moderniser l’univers numérique de la Fédération avant Paris 2024.",
+    sections:[
+      { label:"Contexte", text:"À l’approche des Jeux Olympiques de Paris 2024, la Fédération Française de Badminton voulait moderniser son univers numérique et graphique pour le rendre reconnaissable et cohérent avec sa stratégie fédérale, dans une démarche d’éco-conception." },
+      { label:"Mon rôle", text:"J’ai conçu l’intégralité de l’UX du site ainsi que sa suite Kairos Blue, qui permet à la fédération de gérer son contenu en autonomie. Le site a été livré à temps pour l’échéance olympique, avec une communication plus lisible pour les licenciés et les partenaires." }
+    ] },
+  { id:"pacte-onu", title:"Pacte Mondial", image:"/images/PMRF.webp",
+    tagline:"Rendre lisible le rôle d’un réseau auprès de ses parties prenantes.",
+    sections:[
+      { label:"Contexte", text:"La refonte du site du Pacte Mondial réseau France accompagnait une nouvelle stratégie de communication. L’objectif : clarifier le positionnement de l’organisation auprès de trois publics aux attentes différentes, ses membres, ses partenaires et ses futurs adhérents." },
+      { label:"Mon rôle", text:"En binôme avec un directeur artistique, j’ai pris en charge toute l’UX du site et le prototypage de l’ensemble des pages, construits directement avec le client. Chaque parcours a été pensé pour amener rapidement chaque public vers ce qui le concerne." }
+    ] },
+  { id:"finaqui", title:"Finaqui", image:"/images/finaqui.webp",
+    tagline:"Aider un fonds d’investissement régional à décider plus vite.",
+    sections:[
+      { label:"Contexte", text:"Finaqui avait besoin d’un extranet pour suivre ses projets, candidatures, pitchs et décisions, avec une gestion fine des droits d’accès entre ses membres." },
+      { label:"Mon rôle", text:"J’ai commencé par comprendre le fonctionnement d’un fonds d’investissement, puis j’ai co-construit la solution avec les parties prenantes : interviews, ateliers, wireframes, prototypes et UI finale. Le travail a consisté à faire remonter proprement la donnée de chaque membre vers les décideurs, et à automatiser tout ce qui pouvait l’être. Développée sur Kairos Blue, la plateforme a fluidifié la collaboration et les workflows." }
+    ] }
 ];
 CONTENT.en.projects = [
-  { id:"skywise", title:"Skywise", tags:["Airbus","Ground ops"], image:"/images/skywise.svg", summary:"Designing a ground operations management solution.", description:"Ongoing assignment at Skywise, Airbus’ digital services company, as a Product Designer via UX Republic. Designing a ground operations management solution.",
-    eyebrow:"UX Republic assignment · Airbus",
-    tagline:"Streamlining ground operations for Airbus’ digital company.",
-    stats: [ { value:"Airbus", label:"Digital company" }, { value:"2026", label:"Ongoing assignment" }, { value:"Ground ops", label:"Domain" } ],
-    sections: [
-      { heading:"Context", text:"Ongoing assignment at Skywise, Airbus’ digital company, via UX Republic. Product design on a ground operations management solution." },
-      { heading:"My contribution", text:"To be completed — interface design, user research and ongoing product contribution." },
-      { heading:"Results", text:"To be completed." }
-    ],
-    closing:"A mission at the heart of ground operations." },
-  { id:"maif", title:"MAIF", tags:["Internal tools","Design system"], image:"/images/maif.svg", summary:"Evolving internal tools within MAIF’s IT department.", description:"Ongoing assignment via UX Republic. Focus on internal tools, co-design with project teams, design-system contributions, accessibility & eco-design, and collective practice/AI discussions.",
-    eyebrow:"UX Republic assignment",
-    tagline:"Everyday tools, rebuilt for the teams who rely on them every day.",
-    stats: [ { value:"3+", label:"Squads supported" }, { value:"2026", label:"Ongoing assignment" }, { value:"100%", label:"Accessibility-first" } ],
-    sections: [
-      { heading:"Context", text:"Ongoing assignment within MAIF’s IT department, via UX Republic, across several cross-functional squads: multichannel correspondence, document management, telephony." },
-      { heading:"My contribution", text:"Co-design with project teams, ongoing contributions to the design system, constant attention to accessibility and eco-design." },
-      { heading:"Team life", text:"Taking part in the design team’s collective discussions: practices, tooling, and AI." }
-    ],
-    closing:"An ongoing collaboration, in service of simpler tools." },
-  { id:"engagenow", title:"EngageNow", tags:["E-learning","Back-office"], image:"/images/engagenow.webp", summary:"Refocus the experience to drive engagement.", description:"Simplified UI, design system, better pedagogy, gamification, clearer wording; redesigned home, course pages and progress.",
-    eyebrow:"E-learning",
-    tagline:"Learning should never feel like giving up.",
-    stats: [ { value:"BtoBtoU", label:"Platform model" }, { value:"3", label:"Journeys redesigned" }, { value:"1", label:"Design system built" } ],
-    sections: [
-      { heading:"Challenges", text:"WeNow/Kairos e-learning platform (BtoBtoU): low retention, complex navigation, confusing wording, drop-offs mid-course, and visual inconsistency without a design system." },
-      { heading:"Solutions", text:"Simplified interface, a new design system, richer pedagogical content, gamification and clearer wording." },
-      { heading:"Results", text:"Redesigned home page, course pages and progress tracking for a more engaging journey." }
-    ],
-    closing:"A clearer journey, from first click to final lesson." },
-  { id:"ninjae", title:"Ninjaé", tags:["Micro-business","BPCE"], image:"/images/ninjae.webp", summary:"From research to UI.", description:"Bank connection, URSSAF integration, quotes/invoices/CRM, finances & ledger.",
-    eyebrow:"BPCE SaaS",
-    tagline:"Micro-business admin, finally made simple.",
-    stats: [ { value:"2", label:"Automated bank connections" }, { value:"Desktop + Mobile", label:"UI designed for both" }, { value:"1", label:"Dedicated design system" } ],
-    sections: [
-      { heading:"Context", text:"SaaS for micro-businesses, from research to UI: user research, design workshops, and a design system for desktop and mobile." },
-      { heading:"Key features", text:"Automated bank and URSSAF connections, a sales module (quotes, invoices, clients) and financial tracking (spending, revenue)." },
-      { heading:"Results", text:"An accessible, efficient platform designed to simplify the daily admin of micro-businesses." }
-    ],
-    closing:"From scoping to screen, a platform built to last." },
-  { id:"kairos-blue", title:"Kairos Blue", tags:["CMS","LMS","EMS","Admin"], image:"/images/kairosblue.webp", summary:"Unified, eco-designed, versioned.", description:"Robust DS, faster delivery, coherent UX across clients.",
-    eyebrow:"Agency platform",
-    tagline:"One tool to run an entire agency.",
-    stats: [ { value:"4", label:"Unified modules (CMS/LMS/EMS/admin)" }, { value:"x2", label:"Faster deployments" }, { value:"Multi", label:"Client deployments" } ],
-    sections: [
-      { heading:"Context", text:"An all-in-one platform designed to centralize a digital agency’s functions (CMS, LMS, EMS and back-office)." },
-      { heading:"Approach", text:"A robust design system built in close collaboration between developers, art directors and sales teams." },
-      { heading:"Results", text:"Component versioning, faster design and development cycles, consistency across formats, and multiple client deployments." }
-    ],
-    closing:"A design system built to grow with the agency." },
-  { id:"mon-service-rh", title:"Mon Service RH", tags:["HR","Admin"], image:"/images/MSRH.webp", summary:"HR for SMBs with accessibility.", description:"Main platform, providers area, payment flow, custom back-office.",
-    eyebrow:"Nouvelle-Aquitaine region",
-    tagline:"HR, made accessible to every small business.",
-    stats: [ { value:"RGAA", label:"Accessibility at the core" }, { value:"3", label:"Distinct portals" }, { value:"Eco-designed", label:"Built to last" } ],
-    sections: [
-      { heading:"Context", text:"A platform funded by the Nouvelle-Aquitaine region for WeJob, aimed at SMBs: main platform, providers/institutions area and payment flow." },
-      { heading:"Approach", text:"A custom back-office and user journeys designed with strong attention to accessibility (RGAA) and eco-design." },
-      { heading:"Results", text:"An HR solution built to last, accessible to as many people as possible." }
-    ],
-    closing:"A platform built to stay useful, for a long time." },
-  { id:"ffbad", title:"FFBaD", tags:["Federation site","Admin"], image:"/images/ffbad.webp", summary:"Paris 2024 momentum + DS.", description:"User journeys, structure, DS; eco-designed back-office and rich features.",
-    eyebrow:"French Badminton Federation",
-    tagline:"The gateway to a sport riding Olympic momentum.",
-    stats: [ { value:"2024", label:"Powered by Paris 2024" }, { value:"4+", label:"Functional areas" }, { value:"Eco-designed", label:"Lightweight admin" } ],
-    sections: [
-      { heading:"Context", text:"Redesign of the federation’s site around the Paris 2024 momentum: the entry point to the whole digital ecosystem and a lever to attract new members." },
-      { heading:"Approach", text:"Work on targets and objectives, user journeys and structure, a design system built with the art director." },
-      { heading:"Results", text:"An eco-designed back-office and many features: member management, clubs, online shop, press area." }
-    ],
-    closing:"A site worthy of French badminton’s Olympic ambitions." },
-  { id:"pacte-onu", title:"UN Global Compact", tags:["Showcase site","Member area"], image:"/images/PMRF.webp", summary:"Public info & member tools.", description:"Docs sharing, directory, blog; accessibility improvements.",
-    eyebrow:"France network",
-    tagline:"Inform, connect, equip: one space for a whole network.",
-    stats: [ { value:"1", label:"Full member area" }, { value:"Directory", label:"+ docs + blog" }, { value:"A11y", label:"Showcase site accessibility" } ],
-    sections: [
-      { heading:"Context", text:"Showcase site and member area for the UN Global Compact France network." },
-      { heading:"Approach", text:"Design of a full member area: document sharing, member directory, blog. Particular attention paid to the showcase site’s accessibility." },
-      { heading:"Results", text:"Close collaboration with marketing and development teams to deliver a clear, accessible tool." }
-    ],
-    closing:"A clear tool, built for a committed network." },
-  { id:"finaqui", title:"Finaqui", tags:["Extranet","Admin"], image:"/images/finaqui.webp", summary:"Automated workflows.", description:"Projects tracking, applications, pitches, permissions; built on Kairos Blue.",
-    eyebrow:"Regional investment fund",
-    tagline:"Tracking an investment, from application to decision.",
-    stats: [ { value:"Kairos Blue", label:"Built on our platform" }, { value:"1", label:"Centralized extranet" }, { value:"Fine-grained", label:"Access permissions" } ],
-    sections: [
-      { heading:"Context", text:"Extranet for a regional investment fund: project tracking, applications, pitches and decisions, fine-grained access permissions." },
-      { heading:"Approach", text:"Stakeholder interviews and workshops, wireframes and prototypes, final UI." },
-      { heading:"Results", text:"Built on the Kairos Blue platform, for automated workflows and smoother collaboration." }
-    ],
-    closing:"Automated workflows, smoother collaboration." },
-  { id:"projet-1", title:"Project 1", tags:["To be filled"], image:gradientImg("#fce7f3", "#db2777"), summary:"Description to be filled.", description:"Content to be filled.",
-    eyebrow:"To be filled",
-    tagline:"A new project to showcase soon.",
-    stats: [],
-    sections: [ { heading:"To be filled", text:"Content coming soon." } ],
-    closing:"" },
-  { id:"projet-2", title:"Project 2", tags:["To be filled"], image:gradientImg("#dcfce7", "#16a34a"), summary:"Description to be filled.", description:"Content to be filled.",
-    eyebrow:"To be filled",
-    tagline:"A new project to showcase soon.",
-    stats: [],
-    sections: [ { heading:"To be filled", text:"Content coming soon." } ],
-    closing:"" },
-  { id:"projet-3", title:"Project 3", tags:["To be filled"], image:gradientImg("#fef3c7", "#ea580c"), summary:"Description to be filled.", description:"Content to be filled.",
-    eyebrow:"To be filled",
-    tagline:"A new project to showcase soon.",
-    stats: [],
-    sections: [ { heading:"To be filled", text:"Content coming soon." } ],
-    closing:"" }
+  { id:"skywise", title:"Skywise", image:"/images/skywise.svg",
+    tagline:"Evolving a business-critical tool in a demanding aviation environment.",
+    sections:[
+      { label:"Context", text:"Skywise builds Command+, a unified platform for airline ground operations. The goal: evolve the solution so it could progressively replace an older tool, while precisely meeting the business needs of Skywise’s clients." },
+      { label:"Approach", text:"As part of the Design team, within a project team dedicated to the ground solution, I designed new features in an agile, fully English-speaking environment, working closely with project teams and solution experts. An aviation context where functional and technical rigor is not up for negotiation." },
+      { label:"Result", text:"Command+ gained key features that sit closer to real field needs, easing the transition away from the legacy tool." }
+    ] },
+  { id:"maif", title:"MAIF", image:"/images/maif.svg",
+    tagline:"Improving the tools thousands of employees use every day.",
+    sections:[
+      { label:"Context", text:"Within the Channels and Workflows tribe of MAIF’s IT division, the products I designed for (document management, telephony, multichannel correspondence) needed constant optimization to match how MAIF employees actually worked and to serve the company’s business goals." },
+      { label:"Approach", text:"As lead designer embedded in project teams, I gathered insights directly in the field, ran UX workshops and user testing, and co-built solutions with product owners, business analysts, developers, and domain experts. I also helped evolve the design system and the design team’s practices, mentored junior designers and apprentices, and took part in scoping and tender phases through to implementation in our products." },
+      { label:"Result", text:"This cross-functional, field-driven approach let me support large-scale projects from initial scoping to concrete integration, and strengthened the consistency of design practices across the team." }
+    ] },
+  { id:"engagenow", title:"Engage Now", image:"/images/engagenow.webp",
+    tagline:"Designing WeNow’s climate e-learning platform.",
+    sections:[
+      { label:"Context", text:"WeNow helps companies reduce their carbon footprint. Engage Now is its e-learning platform for their employees, rolled out at clients like CMA CGM and Engie. The product’s bet: behavior changes more easily through play than through constraint." },
+      { label:"My role", text:"I worked side by side with an instructional designer, building the interface and the learning content in parallel rather than one after the other. That way of working let us keep adjusting form to substance, and delivered a more coherent product for learners." }
+    ] },
+  { id:"ninjae", title:"Ninjae", image:"/images/ninjae.webp",
+    tagline:"BPCE group’s tool for freelance entrepreneurs.",
+    sections:[
+      { label:"Context", text:"As startups targeting freelance entrepreneurs multiplied, the BPCE banking group wanted to offer its own customers a product to run their business: URSSAF filings, access to experts, day-to-day administrative tracking." },
+      { label:"My role", text:"As part of Kairos’s Startup Studio program, I contributed to the brand identity and the platform design. The goal was to make unappealing administrative tasks easy to understand and quick to complete." }
+    ] },
+  { id:"kairos-blue", title:"Kairos Blue", image:"/images/kairosblue.webp",
+    tagline:"The design system behind an eco-designed, sovereign platform.",
+    sections:[
+      { label:"Context", text:"Kairos Blue is the platform Kairos built for its clients: an eco-designed, data-sovereign alternative bringing CMS, LMS, EMS, and back-office together in a single tool." },
+      { label:"My role", text:"I designed its design system and user flows, with one clear constraint: cover requirements that varied widely from client to client without piling up special cases. Versioning the components cut design and development time and kept multi-device consistency across every client deployment." }
+    ] },
+  { id:"mon-service-rh", title:"Mon Service RH", image:"/images/MSRH.webp",
+    tagline:"The HR hub for small businesses in Nouvelle-Aquitaine.",
+    sections:[
+      { label:"Context", text:"Commissioned by the Nouvelle-Aquitaine region, WeJob was building a platform meant to become the HR entry point for small and mid-sized businesses across the area: an intuitive, accessible, low-carbon tool." },
+      { label:"My role", text:"I worked on the platform’s visual identity, colorful and modular, built around a logotype representing the ecosystem’s three pillars: entrepreneurs, partners, and the support team. A deliberately welcoming world, for an audience not used to HR tools." }
+    ] },
+  { id:"ffbad", title:"FFBAD", image:"/images/ffbad.webp",
+    tagline:"Modernizing the Federation’s digital presence before Paris 2024.",
+    sections:[
+      { label:"Context", text:"Ahead of the Paris 2024 Olympics, the French Badminton Federation wanted to modernize its digital and visual identity, making it recognizable and consistent with its federal strategy, following an eco-design approach." },
+      { label:"My role", text:"I designed the site’s entire UX along with its Kairos Blue suite, which lets the federation manage its content independently. The site shipped in time for the Olympic deadline, with clearer communication for members and partners." }
+    ] },
+  { id:"pacte-onu", title:"Pacte Mondial", image:"/images/PMRF.webp",
+    tagline:"Making a network’s role clear to its stakeholders.",
+    sections:[
+      { label:"Context", text:"The redesign of the UN Global Compact France website supported a new communication strategy. The goal: clarify the organization’s positioning for three audiences with different expectations, its members, its partners, and prospective participants." },
+      { label:"My role", text:"Paired with an art director, I owned the site’s full UX and the prototyping of every page, built directly with the client. Each journey was designed to get each audience quickly to what concerns them." }
+    ] },
+  { id:"finaqui", title:"Finaqui", image:"/images/finaqui.webp",
+    tagline:"Helping a regional investment fund decide faster.",
+    sections:[
+      { label:"Context", text:"Finaqui needed an extranet to track its projects, applications, pitches, and decisions, with fine-grained access rights across its members." },
+      { label:"My role", text:"I started by understanding how an investment fund actually works, then co-built the solution with its stakeholders: interviews, workshops, wireframes, prototypes, and final UI. The work came down to getting each member’s data cleanly to decision-makers, and automating everything that could be automated. Built on Kairos Blue, the platform smoothed out collaboration and workflows." }
+    ] }
 ];
 
 function getInitialLang(){ return (localStorage.getItem("lang") === "en") ? "en" : "fr"; }
@@ -417,6 +341,12 @@ function SectionRow(props) {
   function onTransitionEnd(e) {
     if (e.propertyName === "grid-template-rows" && isOpen) setSettled(true);
   }
+  // Mount the section's content (and thus request its images) only once it has
+  // been opened — a real sobriety win: a first visit that never opens a section
+  // downloads no photos at all. Set during render so children are present in the
+  // same commit the section opens, keeping the height animation smooth.
+  var [hasOpened, setHasOpened] = useState(isOpen);
+  if (isOpen && !hasOpened) setHasOpened(true);
 
   return (
     <section className="border-t border-black/10 dark:border-white/10">
@@ -430,7 +360,7 @@ function SectionRow(props) {
       </header>
       <div className={"accordion" + (isOpen ? " open" : "") + (settled ? " settled" : "")} onTransitionEnd={onTransitionEnd}>
         <div className="accordion-inner">
-          <div className="accordion-content pb-8">{children}</div>
+          <div className="accordion-content pb-8">{hasOpened ? children : null}</div>
         </div>
       </div>
     </section>
@@ -618,6 +548,8 @@ function ProjectCard({ p, navigate, isActive }) {
         <img
           src={p.image}
           alt={"aperçu " + p.title}
+          loading="lazy"
+          decoding="async"
           style={isActive ? { viewTransitionName: "project-img-" + p.id } : undefined}
           className="aspect-[4/3] w-full rounded-t-2xl object-cover"
         />
@@ -652,8 +584,34 @@ function TopRightControls({ lang, setLang, theme, setTheme }) {
           <Info size={14} />
         </button>
         {open ? (
-          <div className="tooltip-in absolute right-0 z-50 mt-2 w-64 sm:w-80 rounded-md border border-black/10 dark:border-white/10 bg-white dark:bg-neutral-900 px-3 py-2 text-left text-[11px] leading-relaxed shadow-lg ring-1 ring-black/5 dark:ring-white/5">
-            {t.labels.info}
+          <div className="tooltip-in absolute right-0 z-50 mt-2 w-64 sm:w-72 rounded-lg border border-black/10 dark:border-white/10 bg-white dark:bg-neutral-900 p-3.5 text-left text-[11px] leading-relaxed shadow-lg ring-1 ring-black/5 dark:ring-white/5">
+            {/* Intro + lighter detail paragraph */}
+            <p className="text-black/80 dark:text-white/85">{t.labels.info.intro}</p>
+            <p className="mt-1.5 font-light text-black/50 dark:text-white/50">{t.labels.info.detail}</p>
+
+            {/* One-off build cost — hypothetical one-shot from Figma mockups */}
+            <div className="mt-3 border-t border-black/[0.08] pt-2.5 dark:border-white/[0.1]">
+              <p className="text-black/75 dark:text-white/75">
+                {t.labels.info.buildLead}{" "}
+                <span className="font-semibold text-black dark:text-white">{t.labels.info.buildTokens}</span>,{" "}
+                <span className="font-semibold text-black dark:text-white">{t.labels.info.buildKwh}</span>{" "}
+                {t.labels.info.buildConn}{" "}
+                <span className="font-semibold text-black dark:text-white">{t.labels.info.buildCo2}</span>.
+              </p>
+            </div>
+
+            {/* CO₂ consumption per visit, with relatable comparisons */}
+            <div className="mt-3 border-t border-black/[0.08] pt-2.5 dark:border-white/[0.1]">
+              <p className="text-black/75 dark:text-white/75">
+                {t.labels.info.co2Lead}{" "}
+                <span className="font-semibold text-black dark:text-white">{t.labels.info.co2Value}</span>{" "}
+                {t.labels.info.co2Tail}
+              </p>
+              <p className="mt-1 text-[10px] text-black/40 dark:text-white/40">{t.labels.info.co2Note}</p>
+            </div>
+
+            {/* Footer */}
+            <p className="mt-2.5 border-t border-black/[0.08] pt-2.5 text-[10px] text-black/40 dark:border-white/[0.1] dark:text-white/40">{t.labels.info.footer}</p>
           </div>
         ) : null}
       </div>
@@ -687,7 +645,7 @@ function Home({ lang, setLang, theme, setTheme, open, setOpen }) {
         <SectionRow label={t.labels.about} isOpen={open === "about"} onToggle={() => setOpen(open === "about" ? null : "about")}>
           <div className="grid grid-cols-1 items-start gap-10 sm:grid-cols-[minmax(150px,220px)_1fr]">
             <div>
-              <img src={t.about.photo} alt={"Portrait de " + t.about.name} className="photo-square ring-1 ring-black/10 dark:ring-white/10" />
+              <img src={t.about.photo} alt={"Portrait de " + t.about.name} loading="lazy" decoding="async" className="photo-square ring-1 ring-black/10 dark:ring-white/10" />
             </div>
             <div>
               <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight">{t.about.name}</h2>
@@ -699,6 +657,13 @@ function Home({ lang, setLang, theme, setTheme, open, setOpen }) {
               </div>
             </div>
           </div>
+
+          {t.about.photography ? (
+            <div className="mt-10">
+              <p className="max-w-prose text-sm sm:text-[1.02rem] leading-relaxed text-black/80 dark:text-white/80">{t.about.photography.text}</p>
+              <PhotoCarousel />
+            </div>
+          ) : null}
         </SectionRow>
 
         <SectionRow
@@ -714,6 +679,105 @@ function Home({ lang, setLang, theme, setTheme, open, setOpen }) {
         </SectionRow>
       </div>
     </main>
+  );
+}
+
+// Slow horizontal marquee of argentique photos. The strip only ever loads the
+// lightweight thumbnails; the larger version is fetched on demand when a photo
+// is opened in the lightbox — keeping the page light unless the visitor engages.
+function PhotoCarousel() {
+  var [active, setActive] = useState(null); // index into PHOTOS, or null
+  var scrollerRef = useRef(null);
+  var loop = PHOTOS.concat(PHOTOS); // duplicated so the strip loops seamlessly
+
+  // Auto-advance driven in JS over a natively scrollable container: touch and
+  // trackpad scrolling work as usual, while the strip drifts on its own and
+  // pauses whenever the visitor is interacting with it.
+  useEffect(() => {
+    var el = scrollerRef.current;
+    if (!el) return;
+    var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var raf = 0;
+    var lastInteract = 0;
+    var speed = 0.5; // px per frame (~30px/s at 60fps)
+
+    function poke() { lastInteract = performance.now(); }
+    el.addEventListener("wheel", poke, { passive: true });
+    el.addEventListener("touchstart", poke, { passive: true });
+    el.addEventListener("touchmove", poke, { passive: true });
+    el.addEventListener("pointerdown", poke, { passive: true });
+
+    function tick(now) {
+      var half = el.scrollWidth / 2; // width of one PHOTOS set (list is duplicated)
+      if (half > 0) {
+        if (!reduce && now - lastInteract > 1200) el.scrollLeft += speed;
+        // Seamless forward loop: once we've scrolled past one full set, jump
+        // back by exactly that set — identical pixels, so no visible seam.
+        if (el.scrollLeft >= half) el.scrollLeft -= half;
+      }
+      raf = requestAnimationFrame(tick);
+    }
+    raf = requestAnimationFrame(tick);
+
+    return () => {
+      cancelAnimationFrame(raf);
+      el.removeEventListener("wheel", poke);
+      el.removeEventListener("touchstart", poke);
+      el.removeEventListener("touchmove", poke);
+      el.removeEventListener("pointerdown", poke);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (active === null) return;
+    function onKey(e) {
+      if (e.key === "Escape") setActive(null);
+      else if (e.key === "ArrowRight") setActive((i) => (i + 1) % PHOTOS.length);
+      else if (e.key === "ArrowLeft") setActive((i) => (i - 1 + PHOTOS.length) % PHOTOS.length);
+    }
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [active]);
+
+  return (
+    <div>
+      <div ref={scrollerRef} className="photo-marquee mt-3" aria-label="Photographies argentiques">
+        <div className="photo-track">
+          {loop.map((ph, i) => (
+            <button
+              key={i}
+              type="button"
+              className="photo-thumb"
+              onClick={() => setActive(i % PHOTOS.length)}
+              aria-label={"Agrandir la photo " + ((i % PHOTOS.length) + 1)}
+            >
+              <img src={ph.thumb} alt="" loading="lazy" decoding="async" draggable="false" />
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {active !== null
+        ? createPortal(
+            // Portal to <body>: transformed ancestors (view transitions, the
+            // accordion) would otherwise become the containing block for the
+            // fixed overlay and break full-viewport positioning.
+            <div className="photo-lightbox" role="dialog" aria-modal="true" onClick={() => setActive(null)}>
+              <button type="button" className="photo-lightbox-close" aria-label="Fermer" onClick={() => setActive(null)}>
+                <X size={22} strokeWidth={2} />
+              </button>
+              <img
+                src={PHOTOS[active].full}
+                alt=""
+                decoding="async"
+                className="photo-lightbox-img"
+                onClick={(e) => e.stopPropagation()}
+              />
+            </div>,
+            document.body
+          )
+        : null}
+    </div>
   );
 }
 
@@ -784,12 +848,9 @@ function ProjectPage({ lang }) {
             </div>
           </div>
 
-          {/* Article header — Newsroom style: eyebrow, headline, deck */}
+          {/* Article header — headline + deck */}
           <header className="mx-auto max-w-[680px] pt-2">
-            {project.eyebrow ? (
-              <p className="text-sm font-semibold uppercase tracking-[0.14em] text-black/50 dark:text-white/50">{project.eyebrow}</p>
-            ) : null}
-            <h1 className="mt-3 text-4xl font-semibold leading-[1.05] tracking-tight sm:text-5xl md:text-[3.5rem]">{project.title}</h1>
+            <h1 className="text-4xl font-semibold leading-[1.05] tracking-tight sm:text-5xl md:text-[3.5rem]">{project.title}</h1>
             {project.tagline ? (
               <p className="mt-4 text-xl leading-relaxed text-black/55 dark:text-white/55 sm:text-2xl">{project.tagline}</p>
             ) : null}
@@ -805,24 +866,14 @@ function ProjectPage({ lang }) {
             />
           </figure>
 
-          {/* Article body */}
-          <div className="mx-auto mt-12 max-w-[680px] pb-24 sm:mt-16 sm:pb-32">
-            {project.summary ? (
-              <p className="text-xl font-medium leading-relaxed text-black/80 dark:text-white/85 sm:text-2xl sm:leading-relaxed">{project.summary}</p>
-            ) : null}
-
+          {/* Article body — labelled paragraphs (Contexte / Démarche / Résultat…) */}
+          <div className="mx-auto mt-12 max-w-[680px] space-y-6 pb-24 sm:mt-16 sm:pb-32">
             {(project.sections || []).map((s, i) => (
-              <section key={i} className="mt-12">
-                <h2 className="text-2xl font-semibold tracking-tight sm:text-[1.7rem]">{s.heading}</h2>
-                <p className="mt-3 text-[1.05rem] leading-relaxed text-black/70 dark:text-white/70 sm:text-lg sm:leading-[1.75]">{s.text}</p>
-              </section>
+              <p key={i} className="text-lg leading-relaxed text-black/75 dark:text-white/75 sm:text-xl sm:leading-[1.75]">
+                <strong className="font-semibold text-black dark:text-white">{s.label}. </strong>
+                {s.text}
+              </p>
             ))}
-
-            {project.closing ? (
-              <blockquote className="mt-16 border-l-2 border-black/20 pl-6 text-2xl font-semibold leading-snug tracking-tight text-black/90 dark:border-white/25 dark:text-white/90 sm:mt-20 sm:text-[1.9rem]">
-                {project.closing}
-              </blockquote>
-            ) : null}
           </div>
         </div>
       </div>
