@@ -1,7 +1,7 @@
 import React, { useRef, useState, useEffect, useLayoutEffect } from "react";
 import { flushSync, createPortal } from "react-dom";
 import { HashRouter, Routes, Route, Link, useParams, useNavigate } from "react-router-dom";
-import { ChevronLeft, ChevronRight, ArrowLeft, Plus, Minus, Sun, Moon, Info, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, ArrowLeft, Plus, Minus, Sun, Moon, Info, X, Phone, Mail, Copy, Check } from "lucide-react";
 
 // Argentique photos (Canon AE-1). Language-neutral. Two eco-friendly WebP sizes:
 // a lightweight thumbnail for the scrolling strip, a larger one loaded only on
@@ -126,7 +126,7 @@ const CONTENT = {
     labels: {
       about: "À propos", projects: "Projets",
       previousWork: "Expériences récentes", sayHello: "Dire bonjour", back: "Retour",
-      prevProject: "Projet précédent", nextProject: "Projet suivant",
+      prevProject: "Projet précédent", nextProject: "Projet suivant", copied: "Copié !",
       info: {
         intro: "Ce portfolio a été éco‑conçu à Bordeaux en 2026.",
         detail: "Aucun tracker, cookie ni police web, un hébergement 100 % statique et un code JavaScript minimal. Les photos, servies en WebP à la bonne taille, ne se chargent qu'à l'ouverture d'une section — une première visite ne pèse qu'environ 70 Ko.",
@@ -157,7 +157,7 @@ const CONTENT = {
         "MAIF (2024–2026) — Product designer en mission au sein de la DSI, transverse sur plusieurs squads (correspondance multicanal, gestion électronique des documents, téléphonie)",
         "Kairos Agency (2021–2024) — Product designer en agence digitale"
       ],
-      contact: { linkedin: "https://www.linkedin.com/in/dylanlgrng", phone: "06.76.46.21.17" }
+      contact: { linkedin: "https://www.linkedin.com/in/dylanlgrng", phone: "06.76.46.21.17", email: "lagrangedylan@gmail.com" }
     },
     projects: []
   },
@@ -165,7 +165,7 @@ const CONTENT = {
     labels: {
       about: "About me", projects: "Projects",
       previousWork: "Previous work", sayHello: "Say hello", back: "Back",
-      prevProject: "Previous project", nextProject: "Next project",
+      prevProject: "Previous project", nextProject: "Next project", copied: "Copied!",
       info: {
         intro: "This portfolio was eco‑designed in Bordeaux in 2026.",
         detail: "No trackers, cookies or webfonts, 100% static hosting and minimal JavaScript. Photos are served as right‑sized WebP and load only when you open a section — a first visit weighs only about 70 KB.",
@@ -196,7 +196,7 @@ const CONTENT = {
         "MAIF (2024–2026) — Product designer on assignment within the IT department, cross-squad (multichannel correspondence, document management, telephony)",
         "Kairos Agency (2021–2024) — Product designer in a digital agency"
       ],
-      contact: { linkedin: "https://www.linkedin.com/in/dylanlgrng", phone: "+33 6 76 46 21 17" }
+      contact: { linkedin: "https://www.linkedin.com/in/dylanlgrng", phone: "+33 6 76 46 21 17", email: "lagrangedylan@gmail.com" }
     },
     projects: []
   }
@@ -619,6 +619,50 @@ function TopRightControls({ lang, setLang, theme, setTheme }) {
   );
 }
 
+// Round contact button (same style as the top-right controls). Hovering reveals
+// the value in a tooltip and swaps the icon to a copy glyph; clicking copies the
+// value and briefly confirms with a check + little pop animation.
+function CopyButton({ Icon, value, copiedLabel }) {
+  var [hover, setHover] = useState(false);
+  var [copied, setCopied] = useState(false);
+  var timerRef = useRef(0);
+  // Only honour hover on devices that actually have it. On touch there is no
+  // hover (and iOS doesn't focus buttons on tap either), so the tooltip is
+  // driven entirely by the tap → `copied` path below, which reveals the value
+  // and the confirmation together.
+  var canHover = useRef(typeof window !== "undefined" && window.matchMedia && window.matchMedia("(hover: hover)").matches);
+  useEffect(function () { return function () { window.clearTimeout(timerRef.current); }; }, []);
+  function copy() {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(value);
+    } catch (e) { /* clipboard blocked — no-op */ }
+    setCopied(true);
+    window.clearTimeout(timerRef.current);
+    timerRef.current = window.setTimeout(function () { setCopied(false); }, 1800);
+  }
+  var Glyph = copied ? Check : (hover ? Copy : Icon);
+  return (
+    <div className="relative">
+      <button
+        type="button"
+        onClick={copy}
+        onMouseEnter={() => { if (canHover.current) setHover(true); }}
+        onMouseLeave={() => setHover(false)}
+        aria-label={value}
+        className="flex h-8 w-8 items-center justify-center rounded-full border border-black/10 dark:border-white/10 bg-white/70 dark:bg-white/10 backdrop-blur-sm transition hover:bg-white dark:hover:bg-white/20"
+      >
+        <Glyph size={14} className={copied ? "copied-pop text-emerald-500" : ""} />
+      </button>
+      {(hover || copied) ? (
+        <div className="tooltip-in absolute right-0 top-full z-50 mt-2 whitespace-nowrap rounded-md border border-black/10 dark:border-white/10 bg-white dark:bg-neutral-900 px-2.5 py-1.5 text-[11px] shadow-lg ring-1 ring-black/5 dark:ring-white/5">
+          <span>{value}</span>
+          {copied ? <span className="ml-2 font-medium text-emerald-600 dark:text-emerald-400">✓ {copiedLabel}</span> : null}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
 function Home({ lang, setLang, theme, setTheme, open, setOpen }) {
   var t = CONTENT[lang];
   var navigate = useNavigate();
@@ -648,8 +692,16 @@ function Home({ lang, setLang, theme, setTheme, open, setOpen }) {
               <img src={t.about.photo} alt={"Portrait de " + t.about.name} loading="lazy" decoding="async" className="photo-square ring-1 ring-black/10 dark:ring-white/10" />
             </div>
             <div>
-              <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight">{t.about.name}</h2>
-              <p className="mt-1 text-sm sm:text-base text-black/60 dark:text-white/60">{t.about.role}</p>
+              <div className="flex items-center justify-between gap-4">
+                <div>
+                  <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight">{t.about.name}</h2>
+                  <p className="mt-1 text-sm sm:text-base text-black/60 dark:text-white/60">{t.about.role}</p>
+                </div>
+                <div className="flex shrink-0 items-center gap-2">
+                  <CopyButton Icon={Phone} value={t.about.contact.phone} copiedLabel={t.labels.copied} />
+                  <CopyButton Icon={Mail} value={t.about.contact.email} copiedLabel={t.labels.copied} />
+                </div>
+              </div>
               <div className="mt-6 space-y-4">
                 {t.about.bio.map((p, i) => (
                   <p key={i} className="max-w-prose text-sm sm:text-[1.02rem] leading-relaxed text-black/80 dark:text-white/80">{p}</p>
@@ -775,9 +827,17 @@ function PhotoCarousel() {
             // accordion) would otherwise become the containing block for the
             // fixed overlay and break full-viewport positioning.
             <div className="photo-lightbox" role="dialog" aria-modal="true" onClick={() => setActive(null)}>
-              <button type="button" className="photo-lightbox-close" aria-label="Fermer" onClick={() => setActive(null)}>
-                <X size={22} strokeWidth={2} />
-              </button>
+              <div className="photo-lightbox-bar">
+                <button type="button" className="photo-lightbox-btn" aria-label="Photo précédente" onClick={(e) => { e.stopPropagation(); setActive((i) => (i - 1 + PHOTOS.length) % PHOTOS.length); }}>
+                  <ChevronLeft size={22} strokeWidth={2} />
+                </button>
+                <button type="button" className="photo-lightbox-btn" aria-label="Photo suivante" onClick={(e) => { e.stopPropagation(); setActive((i) => (i + 1) % PHOTOS.length); }}>
+                  <ChevronRight size={22} strokeWidth={2} />
+                </button>
+                <button type="button" className="photo-lightbox-btn" aria-label="Fermer" onClick={() => setActive(null)}>
+                  <X size={22} strokeWidth={2} />
+                </button>
+              </div>
               <img
                 src={PHOTOS[active].full}
                 alt=""
@@ -808,11 +868,16 @@ function ProjectPage({ lang }) {
   // it, leaving the render that actually gets committed with nothing to read.
   var slideDirRef = useRef(pendingSlideDirection);
   useEffect(function () { pendingSlideDirection = null; }, []);
-  // Each project page (re)mounts keyed by id, so this fires on every open and on
-  // prev/next. Reset scroll to the top synchronously (before paint, and before the
-  // view transition captures the incoming snapshot) so the page never appears
-  // pre-scrolled from wherever the home grid was.
-  useLayoutEffect(function () { window.scrollTo(0, 0); }, []);
+  // Reset scroll to the top on every open and on prev/next (keyed by id),
+  // synchronously before paint and before the view transition captures the
+  // incoming snapshot, so the page never appears pre-scrolled from wherever the
+  // home grid was. The scroller here is <body> (not documentElement/window), so
+  // reset all three to cover whichever the browser actually scrolls.
+  useLayoutEffect(function () {
+    window.scrollTo(0, 0);
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+  }, [id]);
 
   if (!project) {
     return (

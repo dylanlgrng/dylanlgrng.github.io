@@ -250,10 +250,15 @@ html.theme-cross * {
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
   cursor: default;
 }
-.photo-lightbox-close {
+.photo-lightbox-bar {
   position: fixed;
   top: 18px;
   right: 18px;
+  z-index: 1;
+  display: flex;
+  gap: 8px;
+}
+.photo-lightbox-btn {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -266,4 +271,15 @@ html.theme-cross * {
   cursor: pointer;
   transition: background 200ms var(--ease-out);
 }
-.photo-lightbox-close:hover { background: rgba(255, 255, 255, 0.26); }
+.photo-lightbox-btn:hover { background: rgba(255, 255, 255, 0.26); }
+
+/* Little confirmation pop when a contact value is copied */
+.copied-pop { animation: copied-pop 320ms var(--ease-spring); }
+@keyframes copied-pop {
+  0% { transform: scale(0.4); opacity: 0.2; }
+  60% { transform: scale(1.25); opacity: 1; }
+  100% { transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .copied-pop { animation: none; }
+}
