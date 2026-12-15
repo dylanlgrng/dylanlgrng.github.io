@@ -503,19 +503,23 @@ function SectionRow(props) {
   );
 }
 
+// Greeting that follows the visitor's local time. `word` is the greeting
+// itself, typed as the first beat of the opening sequence.
+//   0:00–4:59 night · 5:00–11:59 morning · 12:00–12:29 lunch ·
+//   12:30–17:59 afternoon · 18:00–23:59 evening
 function getGreeting(lang) {
   var d = new Date();
   var h = d.getHours(), m = d.getMinutes();
-  var isLunch = h === 12 && m < 30;
-  var isEvening = h >= 18 || h < 5;
-  if (lang === "fr") {
-    if (isLunch) return { prefix: "Bon appétit, je suis", suffix: "," };
-    if (isEvening) return { prefix: "Bonsoir je suis", suffix: "," };
-    return { prefix: "Bonjour je suis", suffix: "," };
-  }
-  if (isLunch) return { prefix: "Bon appétit, I’m", suffix: "," };
-  if (isEvening) return { prefix: "Good evening, I’m", suffix: "," };
-  return { prefix: "Hi, I’m", suffix: "," };
+  var slot =
+    h < 5 ? "night" :
+    h < 12 ? "morning" :
+    (h === 12 && m < 30) ? "lunch" :
+    h < 18 ? "afternoon" : "evening";
+  var words = lang === "fr"
+    ? { night: "Bonne nuit", morning: "Bonjour", lunch: "Bon appétit,", afternoon: "Bonjour", evening: "Bonsoir" }
+    : { night: "Good night,", morning: "Good morning,", lunch: "Bon appétit,", afternoon: "Hi,", evening: "Good evening," };
+  var word = words[slot];
+  return { word: word, prefix: word + (lang === "fr" ? " je suis" : " I’m"), suffix: "," };
 }
 
 // Opening sequence: on arrival a text cursor blinks, types the greeting word,
@@ -547,13 +551,142 @@ function introSegments(lang) {
     { text: "." }
   ];
 }
-// Length of the first beat: the greeting word ("Bonjour", "Bonsoir",
-// "Bon appétit,", "Hi,", "Good evening,").
-function introFirstBeat(prefix) {
-  var comma = prefix.indexOf(",");
-  if (comma !== -1) return comma + 1;
-  var space = prefix.indexOf(" ");
-  return space === -1 ? prefix.length : space;
+
+// Idle talk: if the visitor lingers on the home page without doing anything,
+// the page slowly greys over (a faint veil) while the whole interface fades
+// away; then the cursor comes back and types lines where the greeting was,
+// one at a time (typed, left to be read, erased). The slightest movement
+// brings everything back at once; after a new quiet spell the conversation
+// picks up where it stopped. Once every line is said, the page wakes up.
+const IDLE_LINES = {
+  fr: [
+    "Vous êtes toujours là ?",
+    "Vous attendez que je dise autre chose ?",
+    "Bon. Peut-être que oui…",
+    "Je peux parler design très longtemps, vous savez.",
+    "Vraiment très longtemps.",
+    "Dieter Rams disait « moins, mais mieux ».",
+    "J’essaie de m’y tenir. Ce site en est la preuve, non ?",
+    "Jony Ive aussi, évidemment. Une grosse inspiration.",
+    "Petite confidence : j’adore la Nissan Cube.",
+    "Et l’Audi A2. Oui, sérieusement.",
+    "Et vous, Philippe Starck, vous aimez bien ? Ou pas ?",
+    "Je ne juge pas. Enfin, un peu.",
+    "Bon, vous pouvez ouvrir un projet, hein.",
+    "Ou rester là. C’est sympa aussi."
+  ],
+  en: [
+    "Are you still there?",
+    "Waiting for me to say something else?",
+    "Well. Maybe you are…",
+    "I can talk about design for a long time, you know.",
+    "A really long time.",
+    "Dieter Rams said “less, but better”.",
+    "I try to live by it. This site is proof, right?",
+    "Jony Ive too, of course. A big inspiration.",
+    "Confession: I love the Nissan Cube.",
+    "And the Audi A2. Yes, seriously.",
+    "What about Philippe Starck? Do you like him? Or not?",
+    "No judgement. Well, a little.",
+    "Anyway, feel free to open a project.",
+    "Or stay here. That’s nice too."
+  ]
+};
+var IDLE_FIRST_MS = 20000;  // quiet time before the first line
+var IDLE_AGAIN_MS = 12000;  // quiet time before resuming after an interruption
+
+var IDLE_DIM_MS = 2400;     // veil + fade before the first word
+
+function IdleTalk({ lang, enabled, onAway }) {
+  var [text, setText] = useState("");
+  var [mode, setMode] = useState("off"); // off | type | hold | erase | leave
+  var [away, setAway] = useState(false);
+  var nextRef = useRef(0); // index of the next line to say
+  var onAwayRef = useRef(onAway);
+  onAwayRef.current = onAway;
+
+  useEffect(function () {
+    if (!enabled) return;
+    var lines = IDLE_LINES[lang] || IDLE_LINES.fr;
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var token = 0;
+    var idleTimer = 0;
+    var isAway = false;
+    var current = "";
+
+    function goAway(v) {
+      isAway = v;
+      setAway(v);
+      if (onAwayRef.current) onAwayRef.current(v);
+    }
+    function sleep(ms, my) {
+      return new Promise(function (res, rej) {
+        window.setTimeout(function () { my === token ? res() : rej("cancel"); }, ms);
+      });
+    }
+    async function talk() {
+      var my = ++token;
+      goAway(true);
+      try {
+        await sleep(IDLE_DIM_MS, my);
+        while (nextRef.current < lines.length) {
+          var line = lines[nextRef.current];
+          setMode("type");
+          if (reduce) { current = line; setText(line); }
+          else {
+            for (var i = 1; i <= line.length; i++) {
+              await sleep(42 + Math.random() * 40 + (/[,.?…]/.test(line[i - 2] || "") ? 160 : 0), my);
+              current = line.slice(0, i); setText(current);
+            }
+          }
+          setMode("hold");
+          nextRef.current += 1; // fully said: counts as heard
+          await sleep(2000 + line.length * 45, my);
+          setMode("erase");
+          if (reduce) { current = ""; setText(""); }
+          else {
+            for (var j = line.length - 1; j >= 0; j--) {
+              await sleep(16, my);
+              current = line.slice(0, j); setText(current);
+            }
+          }
+          setMode("off");
+          await sleep(1400, my);
+        }
+        // Everything has been said: the page wakes up on its own.
+        goAway(false);
+      } catch (e) { /* interrupted */ }
+    }
+    function onActivity() {
+      if (isAway) {
+        token++; // stops the running conversation
+        goAway(false);
+        if (current) { setMode("leave"); window.setTimeout(function () { setText(""); setMode("off"); }, 350); }
+        current = "";
+      }
+      window.clearTimeout(idleTimer);
+      if (nextRef.current < lines.length) idleTimer = window.setTimeout(talk, nextRef.current === 0 ? IDLE_FIRST_MS : IDLE_AGAIN_MS);
+    }
+    var evts = ["pointermove", "pointerdown", "keydown", "wheel", "scroll", "touchstart"];
+    evts.forEach(function (ev) { window.addEventListener(ev, onActivity, { passive: true }); });
+    idleTimer = window.setTimeout(talk, IDLE_FIRST_MS);
+    return function () {
+      token++;
+      window.clearTimeout(idleTimer);
+      evts.forEach(function (ev) { window.removeEventListener(ev, onActivity); });
+      if (isAway && onAwayRef.current) onAwayRef.current(false);
+    };
+  }, [enabled, lang]);
+
+  return (
+    <>
+      {createPortal(<div className={"idle-veil" + (away ? " on" : "")} aria-hidden="true" />, document.body)}
+      <p className={"idle-talk t-display is-" + mode} aria-hidden="true">
+        {text}
+        {mode === "type" || mode === "hold" || (mode === "erase" && text) ? <span className="type-caret" /> : null}
+      </p>
+    </>
+  );
 }
 
 function IntroTitle({ lang, typing, onTyped }) {
@@ -570,7 +703,7 @@ function IntroTitle({ lang, typing, onTyped }) {
       if (sg.br) flat.push("\n");
       else for (var k = 0; k < sg.text.length; k++) flat.push(sg.text[k]);
     });
-    var firstBeat = introFirstBeat(getGreeting(lang).prefix);
+    var firstBeat = getGreeting(lang).word.length;
     // flat index where the draft segment starts, and its draft word
     var draftAt = -1, draftWord = "";
     var pos = 0;
@@ -821,6 +954,7 @@ function Home({ lang, setLang, theme, setTheme, open, setOpen }) {
   var introAtMountRef = useRef(introRunning); // no second entrance once it ends
   useEffect(function () { introPending = false; }, []);
   var lockProps = introRunning ? { inert: "" } : {};
+  var [idleAway, setIdleAway] = useState(false);
   var skipEntranceRef = useRef(!!returnRef.current || document.documentElement.classList.contains("lang-scramble"));
   var mainRef = useRef(null);
   // Coming back from a project: zoom the home back out so it settles on that
@@ -846,13 +980,14 @@ function Home({ lang, setLang, theme, setTheme, open, setOpen }) {
   useEffect(function () { if (open !== "projects") setHoverId(null); }, [open]);
 
   return (
-    <main ref={mainRef} data-home="" className={(skipEntranceRef.current || introAtMountRef.current ? "" : "page-content ") + "flex min-h-dvh flex-col" + (introRunning ? " intro-running" : "")} aria-busy={introRunning ? "true" : undefined}>
+    <main ref={mainRef} data-home="" className={(skipEntranceRef.current || introAtMountRef.current ? "" : "page-content ") + "flex min-h-dvh flex-col" + (introRunning ? " intro-running" : "") + (idleAway ? " idle-away" : "")} aria-busy={introRunning ? "true" : undefined}>
       <div className="intro-ui mx-auto w-full max-w-6xl px-4 sm:px-6 pt-4" {...lockProps}>
         <TopRightControls lang={lang} setLang={setLang} theme={theme} setTheme={setTheme} />
       </div>
 
       <div className="mx-auto mt-auto w-full max-w-6xl px-4 sm:px-6">
-        <div className="pb-4 select-none" {...lockProps}>
+        <div className="relative pb-4 select-none" {...lockProps}>
+          <IdleTalk lang={lang} enabled={!introRunning} onAway={setIdleAway} />
           <IntroTitle lang={lang} typing={introRunning} onTyped={() => setIntroRunning(false)} />
         </div>
 

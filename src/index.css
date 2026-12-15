@@ -550,3 +550,46 @@ main.intro-running .intro-ui {
 @media (prefers-reduced-motion: reduce) {
   .intro-ui { transition: none !important; }
 }
+
+/* Idle talk. While the visitor is away the page greys over very slightly
+   (a veil behind the content) and the interface fades out slowly; lines are
+   then typed where the greeting was, growing upwards from its baseline.
+   Coming back is quicker than leaving. */
+.idle-veil {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: rgba(0, 0, 0, 0.055);
+  opacity: 0;
+  transition: opacity 700ms var(--ease-out);
+}
+.dark .idle-veil { background: rgba(255, 255, 255, 0.045); }
+.idle-veil.on {
+  opacity: 1;
+  transition: opacity 2600ms cubic-bezier(.4, 0, .2, 1);
+}
+main .intro-title,
+main .intro-ui {
+  transition: opacity 600ms var(--ease-out), transform 700ms var(--ease-out), filter 600ms var(--ease-out);
+}
+main.idle-away .intro-title,
+main.idle-away .intro-ui {
+  opacity: 0;
+  filter: blur(4px);
+  transition: opacity 2200ms cubic-bezier(.4, 0, .2, 1), filter 2200ms cubic-bezier(.4, 0, .2, 1);
+}
+main.idle-away .intro-ui { pointer-events: none; }
+.idle-talk {
+  position: absolute;
+  left: 0;
+  bottom: 1rem; /* the title wrapper's bottom padding: same baseline area */
+  max-width: 15em;
+  pointer-events: none;
+  transition: opacity 320ms var(--ease-out), filter 320ms var(--ease-out);
+}
+.idle-talk.is-type .type-caret::after { animation: none; }
+.idle-talk.is-leave { opacity: 0; filter: blur(3px); }
+@media (prefers-reduced-motion: reduce) {
+  .idle-veil, .idle-veil.on, main .intro-title, main.idle-away .intro-title { transition: none !important; }
+}
