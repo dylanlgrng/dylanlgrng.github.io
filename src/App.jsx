@@ -103,17 +103,11 @@ const CONTENT = {
       prevProject: "Projet précédent", nextProject: "Projet suivant", close: "Fermer", copied: "Copié !",
       info: {
         intro: "Ce portfolio a été éco‑conçu à Bordeaux en 2026.",
-        detail: "Aucun tracker, cookie ni police web, un hébergement 100 % statique et un code JavaScript minimal. Les images, servies en WebP à la taille de chaque écran, ne se chargent qu'à l'approche d'un projet. Une première visite ne pèse qu'environ 50 Ko.",
-        buildLead: "Sa conception technique à partir de maquettes Figma avec Opus 4.8 a consommé environ",
-        buildTokens: "120 000 tokens",
-        buildKwh: "0,01 kWh",
-        buildCo2: "3 g de CO₂",
-        buildConn: "et",
-        co2Lead: "Une visite consomme environ",
+        detail: "Aucun tracker, cookie ni police web, un hébergement statique et un code JavaScript léger. Les images, servies en WebP à la taille de chaque écran, ne se chargent qu'à l'approche d'un projet. Une première visite pèse moins de 50 Ko.",
+        co2Lead: "Une visite émet environ",
         co2Value: "0,02 g de CO₂",
-        co2Tail: ", à peu près 15× moins qu'un simple e‑mail, et 90× moins qu'une page web moyenne (≈ 1,8 g).",
         co2Note: "Estimation via le modèle Sustainable Web Design.",
-        footer: "Codé avec Claude Opus 4.8 (Anthropic)"
+        footer: "Conçu par Dylan Lagrange, codé avec Claude (Anthropic)."
       }
     },
     about: {
@@ -143,17 +137,11 @@ const CONTENT = {
       prevProject: "Previous project", nextProject: "Next project", close: "Close", copied: "Copied!",
       info: {
         intro: "This portfolio was eco‑designed in Bordeaux in 2026.",
-        detail: "No trackers, cookies or webfonts, 100% static hosting and minimal JavaScript. Images are served as WebP sized for each screen and load only as you reach for a project. A first visit weighs only about 50 KB.",
-        buildLead: "Its technical build from Figma mockups with Opus 4.8 used about",
-        buildTokens: "120,000 tokens",
-        buildKwh: "0.01 kWh",
-        buildCo2: "3 g of CO₂",
-        buildConn: "and",
-        co2Lead: "A visit uses about",
+        detail: "No trackers, cookies or webfonts, static hosting and lightweight JavaScript. Images are served as WebP sized for each screen and load only as you reach for a project. A first visit weighs under 50 KB.",
+        co2Lead: "A visit emits about",
         co2Value: "0.02 g of CO₂",
-        co2Tail: ", roughly 15× less than a single email, and 90× less than an average web page (≈ 1.8 g).",
         co2Note: "Estimated with the Sustainable Web Design model.",
-        footer: "Coded with Claude Opus 4.8 (Anthropic)"
+        footer: "Designed by Dylan Lagrange, coded with Claude (Anthropic)."
       }
     },
     about: {
@@ -588,7 +576,6 @@ function introSegments(lang) {
 const IDLE_LINES = {
   fr: [
     "Vous êtes toujours là ?",
-    "Toc toc… Il y a quelqu’un ?",
     "Bon. Peut-être que oui…",
     "Je suis landais, de Mont‑de‑Marsan. Vous êtes plutôt madeleine ou pastis ?",
     "J’adore parler design.",
@@ -610,7 +597,6 @@ const IDLE_LINES = {
   ],
   en: [
     "Are you still there?",
-    "Knock knock… Anyone there?",
     "Well. Maybe you are…",
     "I’m from the Landes, from Mont‑de‑Marsan. Are you more madeleine or pastis?",
     "I love talking about design.",
@@ -957,23 +943,11 @@ function TopRightControls({ lang, setLang, theme, setTheme }) {
             <p className="text-black/80 dark:text-white/85">{t.labels.info.intro}</p>
             <p className="mt-1.5 text-black/50 dark:text-white/50">{t.labels.info.detail}</p>
 
-            {/* One-off build cost — hypothetical one-shot from Figma mockups */}
-            <div className="mt-3 border-t border-black/[0.08] pt-2.5 dark:border-white/[0.1]">
-              <p className="text-black/75 dark:text-white/75">
-                {t.labels.info.buildLead}{" "}
-                <span className="font-medium text-black dark:text-white">{t.labels.info.buildTokens}</span>,{" "}
-                <span className="font-medium text-black dark:text-white">{t.labels.info.buildKwh}</span>{" "}
-                {t.labels.info.buildConn}{" "}
-                <span className="font-medium text-black dark:text-white">{t.labels.info.buildCo2}</span>.
-              </p>
-            </div>
-
-            {/* CO₂ consumption per visit, with relatable comparisons */}
+            {/* CO₂ per visit */}
             <div className="mt-3 border-t border-black/[0.08] pt-2.5 dark:border-white/[0.1]">
               <p className="text-black/75 dark:text-white/75">
                 {t.labels.info.co2Lead}{" "}
-                <span className="font-medium text-black dark:text-white">{t.labels.info.co2Value}</span>{" "}
-                {t.labels.info.co2Tail}
+                <span className="font-medium text-black dark:text-white">{t.labels.info.co2Value}</span>.
               </p>
               <p className="mt-1 text-black/40 dark:text-white/40">{t.labels.info.co2Note}</p>
             </div>
