@@ -658,3 +658,10 @@ main.idle-away .intro-ui { pointer-events: none; }
 @media (prefers-reduced-motion: reduce) {
   .idle-veil, .idle-veil.on, main .intro-title, main.idle-away .intro-title { transition: none !important; }
 }
+
+/* Hidden tab: pause every decorative animation. */
+html.tab-hidden *,
+html.tab-hidden *::before,
+html.tab-hidden *::after {
+  animation-play-state: paused !important;
+}

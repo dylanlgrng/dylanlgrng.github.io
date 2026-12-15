@@ -103,15 +103,15 @@ const CONTENT = {
       prevProject: "Projet précédent", nextProject: "Projet suivant", close: "Fermer", copied: "Copié !",
       info: {
         intro: "Ce portfolio a été éco‑conçu à Bordeaux en 2026.",
-        detail: "Aucun tracker, cookie ni police web, un hébergement 100 % statique et un code JavaScript minimal. Les images, servies en WebP à la bonne taille, ne se chargent qu'à l'approche d'un projet — une première visite ne pèse qu'environ 70 Ko.",
+        detail: "Aucun tracker, cookie ni police web, un hébergement 100 % statique et un code JavaScript minimal. Les images, servies en WebP à la taille de chaque écran, ne se chargent qu'à l'approche d'un projet. Une première visite ne pèse qu'environ 50 Ko.",
         buildLead: "Sa conception technique à partir de maquettes Figma avec Opus 4.8 a consommé environ",
         buildTokens: "120 000 tokens",
         buildKwh: "0,01 kWh",
         buildCo2: "3 g de CO₂",
         buildConn: "et",
         co2Lead: "Une visite consomme environ",
-        co2Value: "0,03 g de CO₂",
-        co2Tail: "— à peu près 10× moins qu'un simple e‑mail, et 60× moins qu'une page web moyenne (≈ 1,8 g).",
+        co2Value: "0,02 g de CO₂",
+        co2Tail: ", à peu près 15× moins qu'un simple e‑mail, et 90× moins qu'une page web moyenne (≈ 1,8 g).",
         co2Note: "Estimation via le modèle Sustainable Web Design.",
         footer: "Codé avec Claude Opus 4.8 (Anthropic)"
       }
@@ -143,15 +143,15 @@ const CONTENT = {
       prevProject: "Previous project", nextProject: "Next project", close: "Close", copied: "Copied!",
       info: {
         intro: "This portfolio was eco‑designed in Bordeaux in 2026.",
-        detail: "No trackers, cookies or webfonts, 100% static hosting and minimal JavaScript. Images are served as right‑sized WebP and load only as you reach for a project — a first visit weighs only about 70 KB.",
+        detail: "No trackers, cookies or webfonts, 100% static hosting and minimal JavaScript. Images are served as WebP sized for each screen and load only as you reach for a project. A first visit weighs only about 50 KB.",
         buildLead: "Its technical build from Figma mockups with Opus 4.8 used about",
         buildTokens: "120,000 tokens",
         buildKwh: "0.01 kWh",
         buildCo2: "3 g of CO₂",
         buildConn: "and",
         co2Lead: "A visit uses about",
-        co2Value: "0.03 g of CO₂",
-        co2Tail: "— roughly 10× less than a single email, and 60× less than an average web page (≈ 1.8 g).",
+        co2Value: "0.02 g of CO₂",
+        co2Tail: ", roughly 15× less than a single email, and 90× less than an average web page (≈ 1.8 g).",
         co2Note: "Estimated with the Sustainable Web Design model.",
         footer: "Coded with Claude Opus 4.8 (Anthropic)"
       }
@@ -217,13 +217,13 @@ CONTENT.fr.projects = [
       { label:"Contexte", text:"Missionnée par la Région Nouvelle-Aquitaine, WeJob développait une plateforme pensée pour devenir le point d’entrée RH des TPE et PME du territoire : un outil intuitif, accessible et à faible empreinte carbone." },
       { label:"Mon rôle", text:"J’ai travaillé sur l’identité graphique de la plateforme, colorée et modulaire, autour d’un logotype qui représente les trois piliers de l’écosystème : les entrepreneurs, les partenaires et l’équipe support. Un univers volontairement accueillant, pour une cible peu familière des outils RH." }
     ] },
-  { id:"ffbad", title:"FFBAD", image:"/images/ffbad.webp",
+  { id:"ffbad", title:"Fédération Française de Badminton", image:"/images/ffbad.webp",
     tagline:"Moderniser l’univers numérique de la Fédération avant Paris 2024.",
     sections:[
       { label:"Contexte", text:"À l’approche des Jeux Olympiques de Paris 2024, la Fédération Française de Badminton voulait moderniser son univers numérique et graphique pour le rendre reconnaissable et cohérent avec sa stratégie fédérale, dans une démarche d’éco-conception." },
       { label:"Mon rôle", text:"J’ai conçu l’intégralité de l’UX du site ainsi que sa suite Kairos Blue, qui permet à la fédération de gérer son contenu en autonomie. Le site a été livré à temps pour l’échéance olympique, avec une communication plus lisible pour les licenciés et les partenaires." }
     ] },
-  { id:"pacte-onu", title:"Pacte Mondial", image:"/images/PMRF.webp",
+  { id:"pacte-onu", title:"Pacte mondial des Nations Unies", image:"/images/PMRF.webp",
     tagline:"Rendre lisible le rôle d’un réseau auprès de ses parties prenantes.",
     sections:[
       { label:"Contexte", text:"La refonte du site du Pacte Mondial réseau France accompagnait une nouvelle stratégie de communication. L’objectif : clarifier le positionnement de l’organisation auprès de trois publics aux attentes différentes, ses membres, ses partenaires et ses futurs adhérents." },
@@ -275,13 +275,13 @@ CONTENT.en.projects = [
       { label:"Context", text:"Commissioned by the Nouvelle-Aquitaine region, WeJob was building a platform meant to become the HR entry point for small and mid-sized businesses across the area: an intuitive, accessible, low-carbon tool." },
       { label:"My role", text:"I worked on the platform’s visual identity, colorful and modular, built around a logotype representing the ecosystem’s three pillars: entrepreneurs, partners, and the support team. A deliberately welcoming world, for an audience not used to HR tools." }
     ] },
-  { id:"ffbad", title:"FFBAD", image:"/images/ffbad.webp",
+  { id:"ffbad", title:"French Badminton Federation", image:"/images/ffbad.webp",
     tagline:"Modernizing the Federation’s digital presence before Paris 2024.",
     sections:[
       { label:"Context", text:"Ahead of the Paris 2024 Olympics, the French Badminton Federation wanted to modernize its digital and visual identity, making it recognizable and consistent with its federal strategy, following an eco-design approach." },
       { label:"My role", text:"I designed the site’s entire UX along with its Kairos Blue suite, which lets the federation manage its content independently. The site shipped in time for the Olympic deadline, with clearer communication for members and partners." }
     ] },
-  { id:"pacte-onu", title:"Pacte Mondial", image:"/images/PMRF.webp",
+  { id:"pacte-onu", title:"UN Global Compact", image:"/images/PMRF.webp",
     tagline:"Making a network’s role clear to its stakeholders.",
     sections:[
       { label:"Context", text:"The redesign of the UN Global Compact France website supported a new communication strategy. The goal: clarify the organization’s positioning for three audiences with different expectations, its members, its partners, and prospective participants." },
@@ -395,16 +395,41 @@ function closeProjectWithZoom(navigate, project) {
 }
 
 // Lead images are fetched and decoded ahead of time (on hover, focus or touch
-// of a project name, and for the previous/next project once on a page), so a
+// of a project name or of the previous/next arrows), so a
 // project page never appears with its image still loading. Only intent
 // triggers a download, keeping the first visit light. Keeping a reference to
 // each Image keeps its decoded bitmap warm in the browser's memory cache.
+// Lead images come in several widths (800 / 1200 / original); the browser
+// picks the smallest one that is still sharp for the screen, so a phone
+// downloads a fraction of what a large display does. Widths of the originals:
+var LEAD_WIDTHS = {
+  "MSRH.webp": 1280, "PMRF.webp": 1750, "engagenow.webp": 1920, "ffbad.webp": 1920,
+  "finaqui.webp": 1920, "kairosblue.webp": 1920, "ninjae.webp": 1920
+};
+// Displayed width of the lead image: the 896px column minus its 2rem padding.
+var LEAD_SIZES = "(min-width: 928px) 864px, calc(100vw - 2rem)";
+function leadSrcSet(src) {
+  if (!src) return undefined;
+  var name = src.split("/").pop();
+  var w = LEAD_WIDTHS[name];
+  if (!w) return undefined;
+  var base = src.slice(0, -".webp".length);
+  var set = [];
+  if (w > 800) set.push(base + "-800.webp 800w");
+  if (w > 1200) set.push(base + "-1200.webp 1200w");
+  set.push(src + " " + w + "w");
+  return set.join(", ");
+}
+
 var imageCache = {};
 function preloadImage(src) {
   if (!src) return Promise.resolve();
   if (imageCache[src]) return imageCache[src].ready;
   var img = new Image();
   img.decoding = "async";
+  // same candidates as the page's <img>, so the preloaded file is the one used
+  var set = leadSrcSet(src);
+  if (set) { img.sizes = LEAD_SIZES; img.srcset = set; }
   img.src = src;
   var ready = (img.decode ? img.decode() : new Promise(function (res, rej) { img.onload = res; img.onerror = rej; }))
     .catch(function () {});
@@ -490,7 +515,7 @@ function SectionRow(props) {
         <button className="flex-1 text-left font-medium focus:outline-none" aria-expanded={isOpen} onClick={onToggle}>
           {label}
         </button>
-        <button onClick={onToggle} aria-label={isOpen ? (label + " — réduire") : (label + " — développer")} className={"btn-icon ml-auto -mr-2" + (shown ? " is-open" : "")}>
+        <button onClick={onToggle} aria-label={isOpen ? (label + ", réduire") : (label + ", développer")} className={"btn-icon ml-auto -mr-2" + (shown ? " is-open" : "")}>
           <span className="plus-minus" aria-hidden="true"><span /><span /></span>
         </button>
       </header>
@@ -563,12 +588,13 @@ function introSegments(lang) {
 const IDLE_LINES = {
   fr: [
     "Vous êtes toujours là ?",
-    "Vous attendez que je dise autre chose ?",
+    "Toc toc… Il y a quelqu’un ?",
     "Bon. Peut-être que oui…",
     "Je suis landais, de Mont‑de‑Marsan. Vous êtes plutôt madeleine ou pastis ?",
     "J’adore parler design.",
-    { rant: true, text: "Le design, ce n’est pas faire joli, c’est faire juste. C’est comprendre les gens avant de dessiner le moindre pixel, poser les bonnes questions, observer, écouter, tester, se tromper, recommencer. C’est enlever plutôt qu’ajouter, chercher la forme la plus simple qui résout le vrai problème, et accepter que la bonne idée soit souvent la plus évidente, une fois qu’on l’a trouvée. C’est penser accessibilité dès le départ, pas à la fin, parce qu’une interface qui exclut quelqu’un est une interface ratée. C’est penser sobriété aussi, parce que chaque octet compte, chaque image, chaque requête, chaque animation qu’on ajoute juste parce qu’on peut. C’est construire des design systems cohérents, documentés, vivants, pour que les équipes avancent plus vite et mieux, sans réinventer un bouton à chaque sprint. C’est soigner la typographie, l’espacement, les états vides, les messages d’erreur, les micro-interactions que personne ne remarque mais que tout le monde ressent. C’est prototyper tôt, montrer des choses imparfaites, recueillir des retours honnêtes et ne pas tomber amoureux de ses maquettes. C’est aligner le produit, la tech et le métier, traduire des contraintes en décisions, défendre l’utilisateur en réunion quand personne d’autre ne le fait, et savoir dire non avec de bons arguments. C’est aussi apprivoiser l’intelligence artificielle sans perdre son regard critique, garder l’humain au centre, douter, apprendre en permanence, lire, regarder ce que font les autres, s’inspirer de Dieter Rams, de Jony Ive, des objets du quotidien qui marchent tout simplement bien. Et puis mesurer, itérer, encore et encore, corriger les détails, revenir sur ses choix, recommencer une dernière fois, puis encore une, jusqu’à ce que l’interface disparaisse et qu’il ne reste que l’usage, simple, clair, évident, presque invisible." },
+    { rant: true, text: "Le design, ce n’est pas faire joli, c’est faire juste. C’est comprendre les gens avant de dessiner le moindre pixel, poser les bonnes questions, observer, écouter, tester, se tromper, recommencer. C’est enlever plutôt qu’ajouter, chercher la forme la plus simple qui résout le vrai problème, et accepter que la bonne idée soit souvent la plus évidente, une fois qu’on l’a trouvée. C’est penser accessibilité dès le départ, pas à la fin, parce qu’une interface qui exclut quelqu’un est une interface ratée. C’est penser sobriété aussi, parce que chaque octet compte, chaque image, chaque requête, chaque animation qu’on ajoute juste parce qu’on peut. C’est construire des design systems cohérents, documentés, vivants, pour que les équipes avancent plus vite et mieux, sans réinventer un bouton à chaque sprint. C’est soigner la typographie, l’espacement, les états vides, les messages d’erreur, les micro-interactions que personne ne remarque mais que tout le monde ressent. C’est prototyper tôt, montrer des choses imparfaites, recueillir des retours honnêtes et ne pas tomber amoureux de ses maquettes. C’est aligner le produit, la tech et le métier, traduire des contraintes en décisions, défendre l’utilisateur en réunion quand personne d’autre ne le fait, et savoir dire non avec de bons arguments. C’est aussi apprivoiser l’intelligence artificielle sans perdre son regard critique, garder l’humain au centre, douter, apprendre en permanence, lire, regarder ce que font les autres, s’inspirer de Dieter Rams, de Jony Ive, des objets du quotidien qui marchent tout simplement bien. C’est écrire aussi, parce qu’un bon libellé vaut souvent mieux qu’une icône, choisir chaque mot d’un bouton, d’un titre, d’un message de confirmation, et traquer le jargon partout où il se cache. C’est penser aux cas limites, aux noms trop longs, aux connexions lentes, aux écrans minuscules et aux écrans immenses, au mode sombre, à la navigation au clavier, aux lecteurs d’écran, aux contrastes, aux textes qu’on agrandit, aux langues qui prennent deux fois plus de place. C’est refuser les dark patterns, les cases précochées, les désabonnements cachés et les compteurs anxiogènes, parce qu’un bon produit n’a pas besoin de piéger les gens pour qu’ils restent. C’est organiser des ateliers, faire parler les utilisateurs, mener des entretiens, trier des cartes, cartographier des parcours, repérer les irritants, prioriser, faire des choix difficiles et les expliquer simplement. C’est travailler main dans la main avec les développeurs, comprendre leurs contraintes, nommer les choses de la même façon, partager des tokens, des composants, des variables, et livrer des maquettes qui ne laissent aucune question sans réponse. C’est raconter une histoire, présenter son travail, convaincre sans imposer, accepter la critique, la provoquer même, et garder en tête que le design n’appartient pas aux designers mais à tous ceux qui l’utilisent. C’est observer comment les gens se servent vraiment d’un outil, le matin pressés, le soir fatigués, sur un téléphone d’une seule main dans le tram, et concevoir pour ces moments-là plutôt que pour la démo parfaite. C’est faire attention au mouvement, à la vitesse d’une transition, au poids d’une ombre, au rythme d’une page, à ce silence entre les éléments qu’on appelle l’espace blanc et qui fait presque tout le travail. Et puis mesurer, itérer, encore et encore, corriger les détails, revenir sur ses choix, recommencer une dernière fois, puis encore une, jusqu’à ce que l’interface disparaisse et qu’il ne reste que l’usage, simple, clair, évident, presque invisible." },
     "Haha, vous avez eu peur !",
+    "J’ai vraiment essayé de faire un site avec l’IA, tout en restant le plus humain et efficace possible. N’hésitez pas à me dire ce que vous en pensez !",
     "Dieter Rams disait « Less, but better ». J’essaie de m’y tenir.",
     "Ce site en est une belle preuve, non ?",
     "Désolé, ça fait un peu PNJ de citer Dieter Rams.",
@@ -576,6 +602,7 @@ const IDLE_LINES = {
     "Petite confidence : j’adore la Nissan Cube.",
     "Et l’Audi A2. Oui, sérieusement.",
     "Mon top 4 Letterboxd : Tár, American Psycho, Stéphane et Perfect Days.",
+    "Mon plat préféré, ce sont les lasagnes de ma grand‑mère, principalement parce qu’elles sont un peu trop cuites. Une régalade.",
     "La photo argentique, c’est vraiment cool.",
     "Mais le triangle d’exposition et moi, ce n’est toujours pas ça.",
     "Bon, vous pouvez ouvrir un projet, hein.",
@@ -583,12 +610,13 @@ const IDLE_LINES = {
   ],
   en: [
     "Are you still there?",
-    "Waiting for me to say something else?",
+    "Knock knock… Anyone there?",
     "Well. Maybe you are…",
     "I’m from the Landes, from Mont‑de‑Marsan. Are you more madeleine or pastis?",
     "I love talking about design.",
-    { rant: true, text: "Design isn’t about making things pretty, it’s about getting them right. It’s understanding people before drawing a single pixel, asking the right questions, observing, listening, testing, getting it wrong, starting over. It’s taking away rather than adding, looking for the simplest form that solves the real problem, and accepting that the right idea is often the most obvious one, once you’ve found it. It’s thinking about accessibility from day one, not at the end, because an interface that leaves someone out is a failed interface. It’s thinking about sobriety too, because every byte counts, every image, every request, every animation added just because we can. It’s building consistent, documented, living design systems so teams move faster and better, without reinventing a button every sprint. It’s caring about typography, spacing, empty states, error messages, the micro-interactions nobody notices but everybody feels. It’s prototyping early, showing imperfect things, gathering honest feedback and never falling in love with your mockups. It’s aligning product, tech and business, turning constraints into decisions, standing up for the user in meetings when nobody else does, and knowing how to say no with good arguments. It’s also taming artificial intelligence without losing your critical eye, keeping people at the centre, doubting, learning all the time, reading, looking at what others do, drawing on Dieter Rams, Jony Ive, everyday objects that simply work well. And then measuring, iterating, again and again, fixing the details, revisiting your choices, starting over one last time, then once more, until the interface disappears and only the experience remains, simple, clear, obvious, almost invisible." },
+    { rant: true, text: "Design isn’t about making things pretty, it’s about getting them right. It’s understanding people before drawing a single pixel, asking the right questions, observing, listening, testing, getting it wrong, starting over. It’s taking away rather than adding, looking for the simplest form that solves the real problem, and accepting that the right idea is often the most obvious one, once you’ve found it. It’s thinking about accessibility from day one, not at the end, because an interface that leaves someone out is a failed interface. It’s thinking about sobriety too, because every byte counts, every image, every request, every animation added just because we can. It’s building consistent, documented, living design systems so teams move faster and better, without reinventing a button every sprint. It’s caring about typography, spacing, empty states, error messages, the micro-interactions nobody notices but everybody feels. It’s prototyping early, showing imperfect things, gathering honest feedback and never falling in love with your mockups. It’s aligning product, tech and business, turning constraints into decisions, standing up for the user in meetings when nobody else does, and knowing how to say no with good arguments. It’s also taming artificial intelligence without losing your critical eye, keeping people at the centre, doubting, learning all the time, reading, looking at what others do, drawing on Dieter Rams, Jony Ive, everyday objects that simply work well. It’s writing too, because a good label is often worth more than an icon, choosing every word of a button, a heading, a confirmation message, and hunting down jargon wherever it hides. It’s thinking about edge cases, names that are too long, slow connections, tiny screens and huge screens, dark mode, keyboard navigation, screen readers, contrast, enlarged text, languages that take up twice the space. It’s refusing dark patterns, pre-ticked boxes, hidden unsubscribe links and anxious countdowns, because a good product doesn’t need to trap people to make them stay. It’s running workshops, getting users to talk, conducting interviews, sorting cards, mapping journeys, spotting pain points, prioritising, making hard choices and explaining them simply. It’s working hand in hand with developers, understanding their constraints, naming things the same way, sharing tokens, components, variables, and handing over mockups that leave no question unanswered. It’s telling a story, presenting your work, convincing without imposing, accepting criticism, even inviting it, and remembering that design doesn’t belong to designers but to everyone who uses it. It’s watching how people really use a tool, rushed in the morning, tired in the evening, one-handed on a phone on the tram, and designing for those moments rather than for the perfect demo. It’s paying attention to motion, to the speed of a transition, the weight of a shadow, the rhythm of a page, to that silence between elements we call white space, which does almost all the work. And then measuring, iterating, again and again, fixing the details, revisiting your choices, starting over one last time, then once more, until the interface disappears and only the experience remains, simple, clear, obvious, almost invisible." },
     "Haha, got you scared!",
+    "I really tried to build this site with AI while keeping it as human and efficient as possible. Feel free to tell me what you think!",
     "Dieter Rams said “Less, but better”. I try to live by it.",
     "This site is pretty good proof, right?",
     "Sorry, quoting Dieter Rams is a bit NPC.",
@@ -596,6 +624,7 @@ const IDLE_LINES = {
     "Confession: I love the Nissan Cube.",
     "And the Audi A2. Yes, seriously.",
     "My Letterboxd top 4: Tár, American Psycho, Stéphane and Perfect Days.",
+    "My favourite dish is my grandmother’s lasagne, mainly because it’s a little overcooked. A real treat.",
     "Film photography is really cool.",
     "But the exposure triangle and I still aren’t quite friends.",
     "Anyway, feel free to open a project.",
@@ -685,8 +714,7 @@ function IdleTalk({ lang, enabled, onAway }) {
           setMode("hold");
           nextRef.current += 1; // fully said: counts as heard
           if (isRant) {
-            // the joke: hold it a moment, then wipe it all at once
-            await sleep(1600, my);
+            // the joke: wiped all at once, right after the last word
             setMode("erase");
             if (!reduce) for (var j = line.length - 70; j > -70; j -= 70) { await sleep(8, my); setText(line.slice(0, Math.max(0, j))); }
             setFull(""); setText(""); setMode("off");
@@ -1130,7 +1158,22 @@ function PhotoCarousel() {
     el.addEventListener("touchmove", poke, { passive: true });
     el.addEventListener("pointerdown", poke, { passive: true });
 
+    // Only drift while the strip is actually on screen and the tab is visible:
+    // once the section is closed, scrolled away or the tab hidden, the loop
+    // stops entirely (no work, no battery) and resumes where it left off.
+    var onScreen = false;
+    var io = new IntersectionObserver(function (entries) {
+      onScreen = entries[0].isIntersecting;
+      wake();
+    });
+    io.observe(el);
+    function wake() {
+      if (onScreen && !document.hidden && !raf) raf = requestAnimationFrame(tick);
+    }
+    document.addEventListener("visibilitychange", wake);
+
     function tick(now) {
+      if (!onScreen || document.hidden) { raf = 0; return; }
       var half = el.scrollWidth / 2; // width of one PHOTOS set (list is duplicated)
       if (half > 0) {
         if (!reduce && now - lastInteract > 1200) {
@@ -1147,10 +1190,10 @@ function PhotoCarousel() {
       }
       raf = requestAnimationFrame(tick);
     }
-    raf = requestAnimationFrame(tick);
-
     return () => {
       cancelAnimationFrame(raf);
+      io.disconnect();
+      document.removeEventListener("visibilitychange", wake);
       el.removeEventListener("wheel", poke);
       el.removeEventListener("touchstart", poke);
       el.removeEventListener("touchmove", poke);
@@ -1245,15 +1288,6 @@ function ProjectPage({ lang }) {
     document.documentElement.scrollTop = 0;
     document.body.scrollTop = 0;
   }, [id]);
-  // Warm up the neighbours so previous/next also open with their image ready.
-  useEffect(function () {
-    if (index < 0 || !list.length) return;
-    var idle = window.requestIdleCallback || function (fn) { return window.setTimeout(fn, 400); };
-    idle(function () {
-      preloadImage(list[(index + 1) % list.length].image);
-      preloadImage(list[(index - 1 + list.length) % list.length].image);
-    });
-  }, [id]);
 
   if (!project) {
     return (
@@ -1286,6 +1320,9 @@ function ProjectPage({ lang }) {
             <div className="flex items-center gap-3">
               <Link
                 to={"/projects/" + prev.id}
+                onMouseEnter={() => preloadImage(prev.image)}
+                onFocus={() => preloadImage(prev.image)}
+                onTouchStart={() => preloadImage(prev.image)}
                 onClick={(e) => { if (!isPlainClick(e)) return; e.preventDefault(); navigateSlide(navigate, "/projects/" + prev.id, "prev"); }}
                 aria-label={t.labels.prevProject}
                 className="btn-icon"
@@ -1294,6 +1331,9 @@ function ProjectPage({ lang }) {
               </Link>
               <Link
                 to={"/projects/" + next.id}
+                onMouseEnter={() => preloadImage(next.image)}
+                onFocus={() => preloadImage(next.image)}
+                onTouchStart={() => preloadImage(next.image)}
                 onClick={(e) => { if (!isPlainClick(e)) return; e.preventDefault(); navigateSlide(navigate, "/projects/" + next.id, "next"); }}
                 aria-label={t.labels.nextProject}
                 className="btn-icon"
@@ -1316,6 +1356,8 @@ function ProjectPage({ lang }) {
           <figure className="mt-10 sm:mt-14">
             <img
               src={project.image}
+              srcSet={leadSrcSet(project.image)}
+              sizes={leadSrcSet(project.image) ? LEAD_SIZES : undefined}
               alt={project.title}
               loading="eager"
               decoding="sync"
@@ -1360,6 +1402,14 @@ function ProjectPageRoute({ lang }) {
 }
 
 export default function App() {
+  // While the tab is hidden, every decorative animation is paused (see
+  // html.tab-hidden in index.css): no work for a page nobody is looking at.
+  useEffect(function () {
+    function sync() { document.documentElement.classList.toggle("tab-hidden", document.hidden); }
+    sync();
+    document.addEventListener("visibilitychange", sync);
+    return function () { document.removeEventListener("visibilitychange", sync); };
+  }, []);
   var [lang, setLang] = useState(getInitialLang());
   var [theme, setTheme] = useState(getDeviceTheme());
   var [open, setOpen] = useState(null);
