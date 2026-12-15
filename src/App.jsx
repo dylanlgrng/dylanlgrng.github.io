@@ -1,7 +1,8 @@
 import React, { useRef, useState, useEffect, useLayoutEffect } from "react";
 import { flushSync, createPortal } from "react-dom";
 import { HashRouter, Routes, Route, Link, useParams, useNavigate } from "react-router-dom";
-import { ChevronLeft, ChevronRight, ArrowLeft, Plus, Minus, Sun, Moon, Info, X, Phone, Mail, Copy, Check } from "lucide-react";
+import { ChevronLeft, ChevronRight, ArrowRight, Sun, Moon, Info, X, Phone, Mail, Copy, Check } from "lucide-react";
+
 
 // Argentique photos (Canon AE-1). Language-neutral. Two eco-friendly WebP sizes:
 // a lightweight thumbnail for the scrolling strip, a larger one loaded only on
@@ -10,34 +11,6 @@ const PHOTOS = Array.from({ length: 12 }, (_, i) => {
   const n = String(i + 1).padStart(2, "0");
   return { thumb: "/images/photos/thumb/photo-" + n + ".webp", full: "/images/photos/full/photo-" + n + ".webp" };
 });
-
-// Set right before navigating back to "/" so Home knows which single card's
-// image should carry the shared view-transition-name (see Home below) — the
-// other cards' images must stay unnamed, or they'd each spawn their own orphan
-// transition layer and could stack in front of the one actually morphing.
-var pendingHomeCardId = null;
-
-function withViewTransition(navigate, to, activeEls) {
-  if (document.startViewTransition) {
-    // Mark the transition as active so the arriving page can skip its own
-    // generic entrance fade (see .page-content usage below) — otherwise that
-    // fade replays on top of the browser's own morph animation and every card
-    // (not just the one being interacted with) flickers and re-settles.
-    document.documentElement.classList.add("vt-active");
-    var transition = document.startViewTransition(function () {
-      flushSync(function () { navigate(to); });
-    });
-    transition.finished.finally(function () {
-      document.documentElement.classList.remove("vt-active");
-      (Array.isArray(activeEls) ? activeEls : [activeEls]).forEach(function (el) {
-        if (el) el.style.viewTransitionName = "";
-      });
-      pendingHomeCardId = null;
-    });
-  } else {
-    navigate(to);
-  }
-}
 
 // Prev/next between two project pages deliberately skips the View Transitions API:
 // while a view transition plays, the browser suspends hit-testing on the live page
@@ -125,11 +98,12 @@ const CONTENT = {
   fr: {
     labels: {
       about: "À propos", projects: "Projets",
-      previousWork: "Expériences récentes", sayHello: "Dire bonjour", back: "Retour",
-      prevProject: "Projet précédent", nextProject: "Projet suivant", copied: "Copié !",
+      previousWork: "Expériences", contact: "Contact", photography: "Photographie", sayHello: "Dire bonjour", back: "Retour",
+      contactLabels: { linkedin: "LinkedIn", email: "E‑mail", phone: "Téléphone" }, copyHint: "Copier",
+      prevProject: "Projet précédent", nextProject: "Projet suivant", close: "Fermer", copied: "Copié !",
       info: {
         intro: "Ce portfolio a été éco‑conçu à Bordeaux en 2026.",
-        detail: "Aucun tracker, cookie ni police web, un hébergement 100 % statique et un code JavaScript minimal. Les photos, servies en WebP à la bonne taille, ne se chargent qu'à l'ouverture d'une section — une première visite ne pèse qu'environ 70 Ko.",
+        detail: "Aucun tracker, cookie ni police web, un hébergement 100 % statique et un code JavaScript minimal. Les images, servies en WebP à la bonne taille, ne se chargent qu'à l'approche d'un projet — une première visite ne pèse qu'environ 70 Ko.",
         buildLead: "Sa conception technique à partir de maquettes Figma avec Opus 4.8 a consommé environ",
         buildTokens: "120 000 tokens",
         buildKwh: "0,01 kWh",
@@ -154,8 +128,8 @@ const CONTENT = {
         text: "La photo argentique est un de mes passe‑temps favoris. Avec un Canon AE‑1 en tout manuel, le plus souvent en Ultramax ou en Portra 400. Voici quelques photos prises entre Munich, l’Ariège, le Cap Ferret et Biscarrosse."
       },
       previousWork: [
-        "MAIF (2024–2026) — Product designer en mission au sein de la DSI, transverse sur plusieurs squads (correspondance multicanal, gestion électronique des documents, téléphonie)",
-        "Kairos Agency (2021–2024) — Product designer en agence digitale"
+        { name: "MAIF", years: "2024–2026", role: "Product designer en mission à la DSI, transverse sur plusieurs squads" },
+        { name: "Kairos Agency", years: "2021–2024", role: "Product designer en agence digitale" }
       ],
       contact: { linkedin: "https://www.linkedin.com/in/dylanlgrng", phone: "06.76.46.21.17", email: "lagrangedylan@gmail.com" }
     },
@@ -164,11 +138,12 @@ const CONTENT = {
   en: {
     labels: {
       about: "About me", projects: "Projects",
-      previousWork: "Previous work", sayHello: "Say hello", back: "Back",
-      prevProject: "Previous project", nextProject: "Next project", copied: "Copied!",
+      previousWork: "Experience", contact: "Contact", photography: "Photography", sayHello: "Say hello", back: "Back",
+      contactLabels: { linkedin: "LinkedIn", email: "Email", phone: "Phone" }, copyHint: "Copy",
+      prevProject: "Previous project", nextProject: "Next project", close: "Close", copied: "Copied!",
       info: {
         intro: "This portfolio was eco‑designed in Bordeaux in 2026.",
-        detail: "No trackers, cookies or webfonts, 100% static hosting and minimal JavaScript. Photos are served as right‑sized WebP and load only when you open a section — a first visit weighs only about 70 KB.",
+        detail: "No trackers, cookies or webfonts, 100% static hosting and minimal JavaScript. Images are served as right‑sized WebP and load only as you reach for a project — a first visit weighs only about 70 KB.",
         buildLead: "Its technical build from Figma mockups with Opus 4.8 used about",
         buildTokens: "120,000 tokens",
         buildKwh: "0.01 kWh",
@@ -193,8 +168,8 @@ const CONTENT = {
         text: "Film photography is one of my favorite hobbies. Shot on a Canon AE‑1, fully manual, most often on Ultramax or Portra 400. Here are a few photos taken between Munich, the Ariège, Cap Ferret and Biscarrosse."
       },
       previousWork: [
-        "MAIF (2024–2026) — Product designer on assignment within the IT department, cross-squad (multichannel correspondence, document management, telephony)",
-        "Kairos Agency (2021–2024) — Product designer in a digital agency"
+        { name: "MAIF", years: "2024–2026", role: "Product designer on assignment within the IT department, across several squads" },
+        { name: "Kairos Agency", years: "2021–2024", role: "Product designer in a digital agency" }
       ],
       contact: { linkedin: "https://www.linkedin.com/in/dylanlgrng", phone: "+33 6 76 46 21 17", email: "lagrangedylan@gmail.com" }
     },
@@ -320,6 +295,163 @@ CONTENT.en.projects = [
     ] }
 ];
 
+// Colours of each project's lead image (dominant hue first, then accents),
+// picked once offline and nudged to luminous tones. They drive the ambient
+// background on hover and the transition screen, without loading any image.
+const PROJECT_COLORS = {
+  "skywise":        ["#ea358d", "#6b4bd6", "#3d44a8", "#1a1a2e"],
+  "maif":           ["#ed2131", "#ff7a6b", "#f59aa6", "#b8121f"],
+  "engagenow":      ["#13a3a8", "#c9a27a", "#2f6f86", "#0f3a40"],
+  "ninjae":         ["#8249ca", "#b38cf0", "#6a5be2", "#4a2690"],
+  "kairos-blue":    ["#4f6ef0", "#8ea2ff", "#2b3ac0", "#0a0f4a"],
+  "mon-service-rh": ["#5fc4ad", "#b5d36a", "#ef8a7a", "#8fc4c5"],
+  "ffbad":          ["#d0587e", "#9a7bd0", "#4b55b8", "#151b59"],
+  "pacte-onu":      ["#2f8fd8", "#63c3ea", "#1c5bb8", "#7baed4"],
+  "finaqui":        ["#d9a097", "#c9574f", "#9d93a3", "#565658"]
+};
+function colorVars(id) {
+  var c = PROJECT_COLORS[id] || ["#8e8e93", "#aeaeb2", "#636366", "#3a3a3c"];
+  return { "--a1": c[0], "--a2": c[1], "--a3": c[2], "--a4": c[3] };
+}
+
+// Ambient fluid gradient (Apple Music-style backdrop): four large soft colour
+// blobs drifting inside a slowly turning field. Shared by the hover backdrop
+// and the transition screen (see .ambient in index.css).
+function AmbientField() {
+  return (
+    <span className="ambient-spin" aria-hidden="true">
+      <span className="ambient-blob ambient-blob-1" />
+      <span className="ambient-blob ambient-blob-2" />
+      <span className="ambient-blob ambient-blob-3" />
+      <span className="ambient-blob ambient-blob-4" />
+    </span>
+  );
+}
+var AMBIENT_FIELD_HTML = '<span class="ambient-spin" aria-hidden="true"><span class="ambient-blob ambient-blob-1"></span><span class="ambient-blob ambient-blob-2"></span><span class="ambient-blob ambient-blob-3"></span><span class="ambient-blob ambient-blob-4"></span></span>';
+
+// Opening a project: the home zooms forward and dissolves into a transition
+// screen in the project's colours (its name and a thin loading line), then the
+// project page zooms in. Two tempos: a slower "wow" the first time, or when no
+// project was opened in the last 10 seconds; a much quicker one otherwise.
+var lastZoomAt = 0;
+var pendingZoomEnter = null;  // "wow" | "fast", read by ProjectPage on mount
+var pendingHomeReturn = null; // { mode, id }, read by Home on mount
+var zoomBusy = false;
+var ZOOM_TIMINGS = {
+  // maxWait: how much longer the transition screen may stay up if the lead
+  // image is still on its way (slow network), before showing the page anyway.
+  wow:  { leave: 520, hold: 520, enter: 620, maxWait: 1500 },
+  fast: { leave: 200, hold: 60,  enter: 300, maxWait: 900 }
+};
+
+// Tempo shared by opening and closing: the slower "wow" unless a project was
+// opened or closed less than 10 seconds ago.
+function zoomMode() {
+  var now = performance.now();
+  var mode = (lastZoomAt && now - lastZoomAt < 10000) ? "fast" : "wow";
+  lastZoomAt = now;
+  return mode;
+}
+
+// The transition screen shown when opening a project: its colours, its name
+// and a thin loading line.
+function mountTransitionScreen(project, mode, inMs, holdMs, outMs) {
+  var ov = document.createElement("div");
+  ov.className = "pt-overlay pt-" + mode;
+  var vars = colorVars(project.id);
+  Object.keys(vars).forEach(function (k) { ov.style.setProperty(k, vars[k]); });
+  ov.style.setProperty("--pt-in", inMs + "ms");
+  ov.style.setProperty("--pt-hold", holdMs + "ms");
+  ov.style.setProperty("--pt-out", outMs + "ms");
+  ov.innerHTML = '<span class="ambient pt-ambient">' + AMBIENT_FIELD_HTML + '</span><span class="pt-title"></span><span class="pt-line"></span>';
+  ov.querySelector(".pt-title").textContent = project.title;
+  document.body.appendChild(ov);
+  requestAnimationFrame(function () { requestAnimationFrame(function () { ov.classList.add("is-in"); }); });
+  return ov;
+}
+
+// Going back home: the opening zoom in reverse, without the transition screen
+// (that screen belongs to opening a project only). The project page recedes,
+// then the home zooms back out to rest on the project's name in the list (see
+// the pendingHomeReturn effect in Home).
+function closeProjectWithZoom(navigate, project) {
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduce || zoomBusy) { navigate("/"); return; }
+  zoomBusy = true;
+  var mode = zoomMode();
+  var T = ZOOM_TIMINGS[mode];
+  var leaveMs = mode === "wow" ? 420 : 200;
+
+  var page = document.querySelector("[data-project-page]");
+  if (page) {
+    page.style.setProperty("--pt-dur", leaveMs + "ms");
+    page.classList.add("pt-page-leave");
+  }
+  window.setTimeout(function () {
+    pendingHomeReturn = { mode: mode, id: project.id };
+    flushSync(function () { navigate("/"); });
+    window.setTimeout(function () { zoomBusy = false; }, T.leave);
+  }, leaveMs);
+}
+
+// Lead images are fetched and decoded ahead of time (on hover, focus or touch
+// of a project name, and for the previous/next project once on a page), so a
+// project page never appears with its image still loading. Only intent
+// triggers a download, keeping the first visit light. Keeping a reference to
+// each Image keeps its decoded bitmap warm in the browser's memory cache.
+var imageCache = {};
+function preloadImage(src) {
+  if (!src) return Promise.resolve();
+  if (imageCache[src]) return imageCache[src].ready;
+  var img = new Image();
+  img.decoding = "async";
+  img.src = src;
+  var ready = (img.decode ? img.decode() : new Promise(function (res, rej) { img.onload = res; img.onerror = rej; }))
+    .catch(function () {});
+  imageCache[src] = { img: img, ready: ready };
+  return ready;
+}
+function wait(ms) { return new Promise(function (res) { window.setTimeout(res, ms); }); }
+
+function openProjectWithZoom(navigate, project, originEl, e) {
+  var to = "/projects/" + project.id;
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduce || zoomBusy) { navigate(to); return; }
+  zoomBusy = true;
+
+  var mode = zoomMode();
+  var T = ZOOM_TIMINGS[mode];
+  var imageReady = preloadImage(project.image);
+
+  // Zoom toward the name that was clicked (or its centre for keyboard use).
+  var main = document.querySelector("main[data-home]");
+  if (main) {
+    var mr = main.getBoundingClientRect();
+    var x, y;
+    if (e && e.detail > 0) { x = e.clientX; y = e.clientY; }
+    else { var r = originEl.getBoundingClientRect(); x = r.left + r.width / 2; y = r.top + r.height / 2; }
+    main.style.transformOrigin = (x - mr.left) + "px " + (y - mr.top) + "px";
+    main.style.setProperty("--pt-leave", T.leave + "ms");
+    main.classList.add("pt-leave");
+  }
+
+  var ov = mountTransitionScreen(project, mode, T.leave, T.hold, T.enter);
+
+  // Reveal the page once the screen has had its moment AND the lead image is
+  // decoded (or the wait cap is reached).
+  wait(T.leave + T.hold)
+    .then(function () { return Promise.race([imageReady, wait(T.maxWait)]); })
+    .then(function () {
+    pendingZoomEnter = mode;
+    flushSync(function () { navigate(to); });
+    ov.classList.add("is-out");
+    window.setTimeout(function () {
+      ov.remove();
+      zoomBusy = false;
+    }, T.enter + 40);
+  });
+}
+
 function getInitialLang(){ return (localStorage.getItem("lang") === "en") ? "en" : "fr"; }
 // Theme always defaults to the device's color scheme (no persistence): the site
 // follows the OS light/dark setting, and the toggle is only a per-session override.
@@ -329,135 +461,45 @@ function getDeviceTheme(){
 
 function SectionRow(props) {
   var { label, isOpen, onToggle, children } = props;
-  // The accordion clips (overflow:hidden) so its height can animate. But that
-  // also cuts the project cards' hover shadow/tilt at the container's edge,
-  // leaving a hard line on the outermost cards. So we only clip while the
-  // open/close height transition is running, then let content overflow freely
-  // once the section has settled open.
-  var [settled, setSettled] = useState(isOpen);
-  useEffect(function () {
-    if (!isOpen) setSettled(false);
-  }, [isOpen]);
-  function onTransitionEnd(e) {
-    if (e.propertyName === "grid-template-rows" && isOpen) setSettled(true);
-  }
   // Mount the section's content (and thus request its images) only once it has
   // been opened — a real sobriety win: a first visit that never opens a section
-  // downloads no photos at all. Set during render so children are present in the
-  // same commit the section opens, keeping the height animation smooth.
+  // downloads no photos at all.
   var [hasOpened, setHasOpened] = useState(isOpen);
   if (isOpen && !hasOpened) setHasOpened(true);
+  // `shown` drives the visual state one frame after `isOpen`, so freshly
+  // mounted content starts from its hidden state and its reveal can play.
+  // A section already open on mount (e.g. back from a project) shows at once.
+  var [shown, setShown] = useState(isOpen);
+  useEffect(function () {
+    if (!isOpen) { setShown(false); return; }
+    var r2 = 0;
+    var r1 = requestAnimationFrame(function () { r2 = requestAnimationFrame(function () { setShown(true); }); });
+    return function () { cancelAnimationFrame(r1); cancelAnimationFrame(r2); };
+  }, [isOpen]);
+  // The accordion clips (overflow:hidden) so its height can animate; once it
+  // has settled open, clipping is lifted so hover effects are never cut.
+  var [settled, setSettled] = useState(isOpen);
+  useEffect(function () { if (!shown) setSettled(false); }, [shown]);
+  function onTransitionEnd(e) {
+    if (e.target === e.currentTarget && e.propertyName === "grid-template-rows" && shown) setSettled(true);
+  }
 
   return (
     <section className="border-t border-black/10 dark:border-white/10">
-      <header className="flex items-center gap-4 py-3 text-base sm:text-lg">
-        <button className="flex-1 text-left font-medium tracking-tight focus:outline-none" aria-expanded={isOpen} onClick={onToggle}>
+      <header className="t-body flex items-center gap-4 py-3">
+        <button className="flex-1 text-left font-medium focus:outline-none" aria-expanded={isOpen} onClick={onToggle}>
           {label}
         </button>
-        <button onClick={onToggle} aria-label={isOpen ? (label + " — réduire") : (label + " — développer")} className="ml-auto inline-flex items-center justify-center p-1 opacity-70 transition hover:opacity-100 focus:outline-none">
-          {isOpen ? <Minus size={18} /> : <Plus size={18} />}
+        <button onClick={onToggle} aria-label={isOpen ? (label + " — réduire") : (label + " — développer")} className={"btn-icon ml-auto -mr-2" + (shown ? " is-open" : "")}>
+          <span className="plus-minus" aria-hidden="true"><span /><span /></span>
         </button>
       </header>
-      <div className={"accordion" + (isOpen ? " open" : "") + (settled ? " settled" : "")} onTransitionEnd={onTransitionEnd}>
+      <div className={"accordion" + (shown ? " open" : "") + (settled ? " settled" : "")} onTransitionEnd={onTransitionEnd}>
         <div className="accordion-inner">
           <div className="accordion-content pb-8">{hasOpened ? children : null}</div>
         </div>
       </div>
     </section>
-  );
-}
-
-function MagneticWord({ text }) {
-  var lettersRef = useRef([]);
-  var basePosRef = useRef([]);
-  var rafRef = useRef(null);
-  var mouseRef = useRef({ x: -9999, y: -9999 });
-
-  useEffect(() => {
-    var radius = 90;
-    var strength = 0.55;
-
-    function measure() {
-      basePosRef.current = lettersRef.current.map(function (el) {
-        if (!el) return null;
-        var prevTransform = el.style.transform;
-        if (prevTransform) el.style.transform = "";
-        var r = el.getBoundingClientRect();
-        if (prevTransform) el.style.transform = prevTransform;
-        return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
-      });
-    }
-
-    function update() {
-      rafRef.current = null;
-      var letters = lettersRef.current;
-      var positions = basePosRef.current;
-      for (var i = 0; i < letters.length; i++) {
-        var el = letters[i];
-        var pos = positions[i];
-        if (!el || !pos) continue;
-        var dx = mouseRef.current.x - pos.x;
-        var dy = mouseRef.current.y - pos.y;
-        var dist = Math.sqrt(dx * dx + dy * dy);
-        if (dist < radius) {
-          var pull = 1 - dist / radius;
-          var tx = dx * strength * pull;
-          var ty = dy * strength * pull;
-          var skew = Math.max(-8, Math.min(8, dx * pull * 0.06));
-          var scale = 1 + pull * 0.22;
-          el.style.transform = "translate(" + tx.toFixed(1) + "px," + ty.toFixed(1) + "px) scale(" + scale.toFixed(3) + ") skewX(" + skew.toFixed(1) + "deg)";
-        } else if (el.style.transform) {
-          el.style.transform = "";
-        }
-      }
-    }
-
-    function schedule() {
-      if (rafRef.current == null) rafRef.current = requestAnimationFrame(update);
-    }
-    function onMove(e) {
-      mouseRef.current = { x: e.clientX, y: e.clientY };
-      schedule();
-    }
-    function onLeave() {
-      mouseRef.current = { x: -9999, y: -9999 };
-      schedule();
-    }
-
-    measure();
-    var resettleId = setTimeout(measure, 500);
-    window.addEventListener("mousemove", onMove);
-    window.addEventListener("mouseleave", onLeave);
-    window.addEventListener("resize", measure);
-    window.addEventListener("scroll", measure, { passive: true });
-
-    // The About/Projects accordions don't resize <main> itself (it's flex with
-    // an auto-margin group, so the box height stays put) — they just shift the
-    // hero up or down inside it, which ResizeObserver can't see. What DOES fire
-    // is the accordion's own CSS transition finishing, so listen for that.
-    window.addEventListener("transitionend", measure);
-
-    return function () {
-      clearTimeout(resettleId);
-      window.removeEventListener("mousemove", onMove);
-      window.removeEventListener("mouseleave", onLeave);
-      window.removeEventListener("resize", measure);
-      window.removeEventListener("scroll", measure);
-      window.removeEventListener("transitionend", measure);
-      if (rafRef.current != null) cancelAnimationFrame(rafRef.current);
-    };
-  }, []);
-
-  return (
-    <span className="magnetic-word">
-      {text.split("").map(function (ch, i) {
-        return (
-          <span key={i} ref={function (el) { lettersRef.current[i] = el; }} className="magnetic-letter" style={{ "--i": i }}>
-            {ch === " " ? " " : ch}
-          </span>
-        );
-      })}
-    </span>
   );
 }
 
@@ -480,11 +522,11 @@ function IntroTitle({ lang }) {
   var t = CONTENT[lang];
   var greeting = getGreeting(lang);
   return (
-    <h1 className="text-3xl sm:text-4xl md:text-5xl font-medium leading-[1.1] tracking-tight">
+    <h1 className="t-display">
       {greeting.prefix}{" "}
       <a href={t.about.contact.linkedin} target="_blank" rel="noreferrer" className="hover:underline underline-offset-4">Dylan</a>{greeting.suffix}
       <br />
-      <MagneticWord text="Product Designer" /> {lang === "fr" ? "chez" : "at"}
+      Product Designer {lang === "fr" ? "chez" : "at"}
       <br />
       UX Republic {lang === "fr" ? "à" : "in"}{" "}
       <a href="https://www.google.com/maps/search/?api=1&query=Bordeaux" target="_blank" rel="noreferrer" className="hover:underline underline-offset-4">Bordeaux</a>.
@@ -492,73 +534,48 @@ function IntroTitle({ lang }) {
   );
 }
 
-// Project card with an Apple tvOS-style hover: the card tilts slightly toward the
-// cursor and a soft specular highlight tracks the pointer across it. Pointer
-// position is written to CSS custom properties (--mx/--my for the shine, --rx/--ry
-// for the tilt) so the actual animation stays on the compositor (see .tv-card /
-// .tv-shine in index.css). The tilt is zeroed right before a view transition is
-// captured, so the growing card snapshot is never frozen mid-tilt.
-function ProjectCard({ p, navigate, isActive }) {
-  var ref = useRef(null);
-
-  function onMove(e) {
-    var el = ref.current;
-    if (!el) return;
-    var r = el.getBoundingClientRect();
-    var px = (e.clientX - r.left) / r.width;
-    var py = (e.clientY - r.top) / r.height;
-    el.style.setProperty("--mx", (px * 100).toFixed(1) + "%");
-    el.style.setProperty("--my", (py * 100).toFixed(1) + "%");
-    el.style.setProperty("--rx", ((0.5 - py) * 18).toFixed(2) + "deg");
-    el.style.setProperty("--ry", ((px - 0.5) * 18).toFixed(2) + "deg");
-  }
-  function resetTilt() {
-    var el = ref.current;
-    if (!el) return;
-    el.style.setProperty("--rx", "0deg");
-    el.style.setProperty("--ry", "0deg");
-  }
-
+// Projects list: nothing but the names, one level below the "Projets" heading.
+// Hovering (or focusing) a name brings it forward with a small arrow and tints
+// the whole page with that project's ambient colours. Clicking plays the zoom
+// transition (openProjectWithZoom); coming back plays it in reverse.
+function ProjectCard({ p, index, navigate, onHover }) {
   return (
-    <div className="h-full [perspective:800px]">
+    <li className="project-item reveal" style={{ "--i": index }}>
       <Link
-        ref={ref}
         to={"/projects/" + p.id}
-        onMouseMove={onMove}
-        onMouseLeave={resetTilt}
+        onMouseEnter={() => { onHover(p.id); preloadImage(p.image); }}
+        onFocus={() => { onHover(p.id); preloadImage(p.image); }}
+        onTouchStart={() => preloadImage(p.image)}
+        onBlur={() => onHover(null)}
         onClick={(e) => {
           if (!isPlainClick(e)) return;
           e.preventDefault();
-          var cardEl = e.currentTarget;
-          var imgEl = cardEl.querySelector("img");
-          var shineEl = cardEl.querySelector(".tv-shine");
-          // Clean up the card before the browser snapshots it for the view
-          // transition: no leftover tilt and no blended shine baked into the
-          // captured image (both make Safari's snapshot flicker or ghost).
-          resetTilt();
-          cardEl.style.transform = "none";
-          if (shineEl) shineEl.style.opacity = "0";
-          cardEl.style.viewTransitionName = "project-card-" + p.id;
-          if (imgEl) imgEl.style.viewTransitionName = "project-img-" + p.id;
-          withViewTransition(navigate, "/projects/" + p.id, [cardEl, imgEl]);
+          openProjectWithZoom(navigate, p, e.currentTarget, e);
         }}
-        style={isActive ? { viewTransitionName: "project-card-" + p.id } : undefined}
-        className="tv-card group relative flex h-full flex-col overflow-hidden rounded-2xl border border-black/10 dark:border-white/10 bg-white dark:bg-neutral-900 ring-1 ring-black/5 dark:ring-white/5 hover:shadow-lg hover:shadow-black/[0.05] dark:hover:shadow-black/25"
+        className="project-link"
+        data-project-id={p.id}
       >
-        <img
-          src={p.image}
-          alt={"aperçu " + p.title}
-          loading="lazy"
-          decoding="async"
-          style={isActive ? { viewTransitionName: "project-img-" + p.id } : undefined}
-          className="aspect-[4/3] w-full rounded-t-2xl object-cover"
-        />
-        <div className="flex items-center bg-white px-5 py-4 dark:bg-neutral-900">
-          <span className="truncate text-[0.95rem] font-medium tracking-tight">{p.title}</span>
-        </div>
-        <span aria-hidden="true" className="tv-shine pointer-events-none absolute inset-0 rounded-2xl" />
+        <span className="project-name">{p.title}</span>
+        <ArrowRight aria-hidden="true" size={14} strokeWidth={1.5} className="project-arrow" />
       </Link>
-    </div>
+    </li>
+  );
+}
+
+// Full-page ambient backdrop shown while a project name is hovered. One layer
+// per project so moving between names cross-fades their colours; only the
+// visible layer animates. Portalled to <body> so no transformed ancestor
+// captures its fixed positioning.
+function AmbientBackdrop({ projects, activeId, variant }) {
+  return createPortal(
+    <div className="ambient-stage" aria-hidden="true">
+      {projects.map((p) => (
+        <span key={p.id} className={"ambient ambient-backdrop" + (variant === "page" ? " ambient-page" : "") + (activeId === p.id ? " on" : "")} style={colorVars(p.id)}>
+          <AmbientField />
+        </span>
+      ))}
+    </div>,
+    document.body
   );
 }
 
@@ -572,31 +589,31 @@ function TopRightControls({ lang, setLang, theme, setTheme }) {
     return function(){ document.removeEventListener("click", onDocClick); };
   }, []);
   return (
-    <div className="relative flex items-center justify-end gap-3 text-xs opacity-80 hover:opacity-100 transition">
-      <button onClick={() => setLang(lang === "fr" ? "en" : "fr")} className="flex h-8 w-8 items-center justify-center rounded-full border border-black/10 dark:border-white/10 bg-white/70 dark:bg-white/10 backdrop-blur-sm">
-        {lang === "fr" ? "EN" : "FR"}
+    <div className="relative -mr-2 flex items-center justify-end gap-1">
+      <button onClick={() => setLang(lang === "fr" ? "en" : "fr")} className="btn-icon">
+        <span className="btn-label">{lang === "fr" ? "EN" : "FR"}</span>
       </button>
-      <button onClick={() => setTheme(theme === "dark" ? "light" : "dark")} className="flex h-8 w-8 items-center justify-center rounded-full border border-black/10 dark:border-white/10 bg-white/70 dark:bg-white/10 backdrop-blur-sm">
-        {theme === "dark" ? <Sun size={14} /> : <Moon size={14} />}
+      <button onClick={() => setTheme(theme === "dark" ? "light" : "dark")} className="btn-icon">
+        {theme === "dark" ? <Sun size={16} strokeWidth={1.5} /> : <Moon size={16} strokeWidth={1.5} />}
       </button>
       <div ref={tooltipRef} className="relative">
-        <button onClick={() => setOpen(!open)} onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)} aria-label="Info" className="flex h-8 w-8 items-center justify-center rounded-full border border-black/10 dark:border-white/10 bg-white/70 dark:bg-white/10 backdrop-blur-sm">
-          <Info size={14} />
+        <button onClick={() => setOpen(!open)} onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)} aria-label="Info" className="btn-icon">
+          <Info size={16} strokeWidth={1.5} />
         </button>
         {open ? (
-          <div className="tooltip-in absolute right-0 z-50 mt-2 w-64 sm:w-72 rounded-lg border border-black/10 dark:border-white/10 bg-white dark:bg-neutral-900 p-3.5 text-left text-[11px] leading-relaxed shadow-lg ring-1 ring-black/5 dark:ring-white/5">
+          <div className="tooltip-in absolute right-0 z-50 mt-2 w-64 sm:w-72 border border-black/10 dark:border-white/10 bg-white dark:bg-neutral-900 t-micro p-3.5 text-left shadow-lg ring-1 ring-black/5 dark:ring-white/5">
             {/* Intro + lighter detail paragraph */}
             <p className="text-black/80 dark:text-white/85">{t.labels.info.intro}</p>
-            <p className="mt-1.5 font-light text-black/50 dark:text-white/50">{t.labels.info.detail}</p>
+            <p className="mt-1.5 text-black/50 dark:text-white/50">{t.labels.info.detail}</p>
 
             {/* One-off build cost — hypothetical one-shot from Figma mockups */}
             <div className="mt-3 border-t border-black/[0.08] pt-2.5 dark:border-white/[0.1]">
               <p className="text-black/75 dark:text-white/75">
                 {t.labels.info.buildLead}{" "}
-                <span className="font-semibold text-black dark:text-white">{t.labels.info.buildTokens}</span>,{" "}
-                <span className="font-semibold text-black dark:text-white">{t.labels.info.buildKwh}</span>{" "}
+                <span className="font-medium text-black dark:text-white">{t.labels.info.buildTokens}</span>,{" "}
+                <span className="font-medium text-black dark:text-white">{t.labels.info.buildKwh}</span>{" "}
                 {t.labels.info.buildConn}{" "}
-                <span className="font-semibold text-black dark:text-white">{t.labels.info.buildCo2}</span>.
+                <span className="font-medium text-black dark:text-white">{t.labels.info.buildCo2}</span>.
               </p>
             </div>
 
@@ -604,14 +621,14 @@ function TopRightControls({ lang, setLang, theme, setTheme }) {
             <div className="mt-3 border-t border-black/[0.08] pt-2.5 dark:border-white/[0.1]">
               <p className="text-black/75 dark:text-white/75">
                 {t.labels.info.co2Lead}{" "}
-                <span className="font-semibold text-black dark:text-white">{t.labels.info.co2Value}</span>{" "}
+                <span className="font-medium text-black dark:text-white">{t.labels.info.co2Value}</span>{" "}
                 {t.labels.info.co2Tail}
               </p>
-              <p className="mt-1 text-[10px] text-black/40 dark:text-white/40">{t.labels.info.co2Note}</p>
+              <p className="mt-1 text-black/40 dark:text-white/40">{t.labels.info.co2Note}</p>
             </div>
 
             {/* Footer */}
-            <p className="mt-2.5 border-t border-black/[0.08] pt-2.5 text-[10px] text-black/40 dark:border-white/[0.1] dark:text-white/40">{t.labels.info.footer}</p>
+            <p className="mt-2.5 border-t border-black/[0.08] pt-2.5 text-black/40 dark:border-white/[0.1] dark:text-white/40">{t.labels.info.footer}</p>
           </div>
         ) : null}
       </div>
@@ -619,7 +636,7 @@ function TopRightControls({ lang, setLang, theme, setTheme }) {
   );
 }
 
-// Round contact button (same style as the top-right controls). Hovering reveals
+// Contact icon button (same style as every other icon button). Hovering reveals
 // the value in a tooltip and swaps the icon to a copy glyph; clicking copies the
 // value and briefly confirms with a check + little pop animation.
 function CopyButton({ Icon, value, copiedLabel }) {
@@ -649,14 +666,14 @@ function CopyButton({ Icon, value, copiedLabel }) {
         onMouseEnter={() => { if (canHover.current) setHover(true); }}
         onMouseLeave={() => setHover(false)}
         aria-label={value}
-        className="flex h-8 w-8 items-center justify-center rounded-full border border-black/10 dark:border-white/10 bg-white/70 dark:bg-white/10 backdrop-blur-sm transition hover:bg-white dark:hover:bg-white/20"
+        className="btn-icon"
       >
-        <Glyph size={14} className={copied ? "copied-pop text-emerald-500" : ""} />
+        <Glyph size={16} strokeWidth={1.5} className={copied ? "copied-pop" : ""} />
       </button>
       {(hover || copied) ? (
-        <div className="tooltip-in absolute right-0 top-full z-50 mt-2 whitespace-nowrap rounded-md border border-black/10 dark:border-white/10 bg-white dark:bg-neutral-900 px-2.5 py-1.5 text-[11px] shadow-lg ring-1 ring-black/5 dark:ring-white/5">
+        <div className="tooltip-in t-micro absolute right-0 top-full z-50 mt-2 whitespace-nowrap border border-black/10 dark:border-white/10 bg-white dark:bg-neutral-900 px-2.5 py-1.5 shadow-lg ring-1 ring-black/5 dark:ring-white/5">
           <span>{value}</span>
-          {copied ? <span className="ml-2 font-medium text-emerald-600 dark:text-emerald-400">✓ {copiedLabel}</span> : null}
+          {copied ? <span className="ml-2 font-medium">✓ {copiedLabel}</span> : null}
         </div>
       ) : null}
     </div>
@@ -670,13 +687,33 @@ function Home({ lang, setLang, theme, setTheme, open, setOpen }) {
   // navigation, skip the generic page-content entrance fade (the browser's own
   // shared-element morph already handles the arrival, and playing both at once
   // is what causes the other cards to flicker/move).
-  var skipEntranceRef = useRef(document.documentElement.classList.contains("vt-active") || document.documentElement.classList.contains("lang-scramble"));
-  // Read once at mount: which card (if any) we're arriving from when coming
-  // back from a project page — only that one gets the shared transition name.
-  var activeCardIdRef = useRef(pendingHomeCardId);
+  var returnRef = useRef(pendingHomeReturn);
+  var skipEntranceRef = useRef(!!returnRef.current || document.documentElement.classList.contains("lang-scramble"));
+  var mainRef = useRef(null);
+  // Coming back from a project: zoom the home back out so it settles on that
+  // project's name (reverse of the opening zoom).
+  useLayoutEffect(function () {
+    var ret = returnRef.current;
+    pendingHomeReturn = null;
+    var main = mainRef.current;
+    if (!ret || !main) return;
+    var link = main.querySelector('[data-project-id="' + ret.id + '"]');
+    if (link) link.scrollIntoView({ block: "center" });
+    var mr = main.getBoundingClientRect();
+    if (link) {
+      var r = link.getBoundingClientRect();
+      main.style.transformOrigin = (r.left + Math.min(r.width, 120) / 2 - mr.left) + "px " + (r.top + r.height / 2 - mr.top) + "px";
+    }
+    main.style.setProperty("--pt-return", ZOOM_TIMINGS[ret.mode].leave + "ms");
+    main.classList.add("pt-return");
+    function done() { main.classList.remove("pt-return"); main.style.transformOrigin = ""; }
+    main.addEventListener("animationend", done, { once: true });
+  }, []);
+  var [hoverId, setHoverId] = useState(null);
+  useEffect(function () { if (open !== "projects") setHoverId(null); }, [open]);
 
   return (
-    <main className={(skipEntranceRef.current ? "" : "page-content ") + "flex min-h-dvh flex-col font-light"} style={{ fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, 'Noto Sans', sans-serif" }}>
+    <main ref={mainRef} data-home="" className={(skipEntranceRef.current ? "" : "page-content ") + "flex min-h-dvh flex-col"}>
       <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 pt-4">
         <TopRightControls lang={lang} setLang={setLang} theme={theme} setTheme={setTheme} />
       </div>
@@ -687,34 +724,29 @@ function Home({ lang, setLang, theme, setTheme, open, setOpen }) {
         </div>
 
         <SectionRow label={t.labels.about} isOpen={open === "about"} onToggle={() => setOpen(open === "about" ? null : "about")}>
-          <div className="grid grid-cols-1 items-start gap-10 sm:grid-cols-[minmax(150px,220px)_1fr]">
-            <div>
-              <img src={t.about.photo} alt={"Portrait de " + t.about.name} loading="lazy" decoding="async" className="photo-square ring-1 ring-black/10 dark:ring-white/10" />
+          {/* Intro row: portrait, name and title, contact buttons on the right */}
+          <div className="about-head reveal" style={{ "--i": 0 }}>
+            <img src={t.about.photo} alt={"Portrait de " + t.about.name} loading="lazy" decoding="async" className="about-portrait" />
+            <div className="min-w-0 flex-1">
+              <h2 className="t-title font-medium">{t.about.name}</h2>
+              <p className="t-small text-black/55 dark:text-white/55">{t.about.role}</p>
             </div>
-            <div>
-              <div className="flex items-center justify-between gap-4">
-                <div>
-                  <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight">{t.about.name}</h2>
-                  <p className="mt-1 text-sm sm:text-base text-black/60 dark:text-white/60">{t.about.role}</p>
-                </div>
-                <div className="flex shrink-0 items-center gap-2">
-                  <CopyButton Icon={Phone} value={t.about.contact.phone} copiedLabel={t.labels.copied} />
-                  <CopyButton Icon={Mail} value={t.about.contact.email} copiedLabel={t.labels.copied} />
-                </div>
-              </div>
-              <div className="mt-6 space-y-4">
-                {t.about.bio.map((p, i) => (
-                  <p key={i} className="max-w-prose text-sm sm:text-[1.02rem] leading-relaxed text-black/80 dark:text-white/80">{p}</p>
-                ))}
-              </div>
+            <div className="-mr-2 flex shrink-0 items-center gap-1">
+              <CopyButton Icon={Phone} value={t.about.contact.phone} copiedLabel={t.labels.copied} />
+              <CopyButton Icon={Mail} value={t.about.contact.email} copiedLabel={t.labels.copied} />
             </div>
           </div>
 
+          <div className="about-main">
+            {t.about.bio.map((p, i) => (
+              <p key={i} className="reveal t-body" style={{ "--i": 1 + i }}>{p}</p>
+            ))}
+            {t.about.photography ? (
+              <p className="reveal t-body about-photo-text" style={{ "--i": 3 }}>{t.about.photography.text}</p>
+            ) : null}
+          </div>
           {t.about.photography ? (
-            <div className="mt-10">
-              <p className="max-w-prose text-sm sm:text-[1.02rem] leading-relaxed text-black/80 dark:text-white/80">{t.about.photography.text}</p>
-              <PhotoCarousel />
-            </div>
+            <div className="reveal about-photos" style={{ "--i": 4 }}><PhotoCarousel /></div>
           ) : null}
         </SectionRow>
 
@@ -723,11 +755,12 @@ function Home({ lang, setLang, theme, setTheme, open, setOpen }) {
           isOpen={open === "projects"}
           onToggle={() => setOpen(open === "projects" ? null : "projects")}
         >
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {(t.projects || []).map((p) => (
-              <ProjectCard key={p.id} p={p} navigate={navigate} isActive={p.id === activeCardIdRef.current} />
+          <ul className="project-list" onMouseLeave={() => setHoverId(null)}>
+            {(t.projects || []).map((p, i) => (
+              <ProjectCard key={p.id} p={p} index={i} navigate={navigate} onHover={setHoverId} />
             ))}
-          </div>
+          </ul>
+          <AmbientBackdrop projects={t.projects || []} activeId={hoverId} />
         </SectionRow>
       </div>
     </main>
@@ -805,7 +838,7 @@ function PhotoCarousel() {
 
   return (
     <div>
-      <div ref={scrollerRef} className="photo-marquee mt-3" aria-label="Photographies argentiques">
+      <div ref={scrollerRef} className="photo-marquee" aria-label="Photographies argentiques">
         <div className="photo-track">
           {loop.map((ph, i) => (
             <button
@@ -829,13 +862,13 @@ function PhotoCarousel() {
             <div className="photo-lightbox" role="dialog" aria-modal="true" onClick={() => setActive(null)}>
               <div className="photo-lightbox-bar">
                 <button type="button" className="photo-lightbox-btn" aria-label="Photo précédente" onClick={(e) => { e.stopPropagation(); setActive((i) => (i - 1 + PHOTOS.length) % PHOTOS.length); }}>
-                  <ChevronLeft size={22} strokeWidth={2} />
+                  <ChevronLeft size={20} strokeWidth={1.5} />
                 </button>
                 <button type="button" className="photo-lightbox-btn" aria-label="Photo suivante" onClick={(e) => { e.stopPropagation(); setActive((i) => (i + 1) % PHOTOS.length); }}>
-                  <ChevronRight size={22} strokeWidth={2} />
+                  <ChevronRight size={20} strokeWidth={1.5} />
                 </button>
                 <button type="button" className="photo-lightbox-btn" aria-label="Fermer" onClick={() => setActive(null)}>
-                  <X size={22} strokeWidth={2} />
+                  <X size={20} strokeWidth={1.5} />
                 </button>
               </div>
               <img
@@ -861,13 +894,14 @@ function ProjectPage({ lang }) {
   var list = t.projects || [];
   var index = list.findIndex(p => p.id === id);
   var project = index >= 0 ? list[index] : null;
-  var skipEntranceRef = useRef(document.documentElement.classList.contains("vt-active") || document.documentElement.classList.contains("lang-scramble"));
+  var skipEntranceRef = useRef(document.documentElement.classList.contains("lang-scramble"));
   // Read once per mount. Cleared in an effect rather than inline here: StrictMode
   // calls the render body twice for the same commit to catch impure renders, and
   // clearing this module flag inline would let the throwaway first call consume
   // it, leaving the render that actually gets committed with nothing to read.
   var slideDirRef = useRef(pendingSlideDirection);
-  useEffect(function () { pendingSlideDirection = null; }, []);
+  var zoomEnterRef = useRef(pendingZoomEnter);
+  useEffect(function () { pendingSlideDirection = null; pendingZoomEnter = null; }, []);
   // Reset scroll to the top on every open and on prev/next (keyed by id),
   // synchronously before paint and before the view transition captures the
   // incoming snapshot, so the page never appears pre-scrolled from wherever the
@@ -878,12 +912,21 @@ function ProjectPage({ lang }) {
     document.documentElement.scrollTop = 0;
     document.body.scrollTop = 0;
   }, [id]);
+  // Warm up the neighbours so previous/next also open with their image ready.
+  useEffect(function () {
+    if (index < 0 || !list.length) return;
+    var idle = window.requestIdleCallback || function (fn) { return window.setTimeout(fn, 400); };
+    idle(function () {
+      preloadImage(list[(index + 1) % list.length].image);
+      preloadImage(list[(index - 1 + list.length) % list.length].image);
+    });
+  }, [id]);
 
   if (!project) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-16">
-        <button onClick={() => withViewTransition(navigate, "/")} className="mb-6 inline-flex items-center gap-2 rounded-full border border-black/10 dark:border-white/10 bg-white/70 dark:bg-white/10 px-4 py-2 text-sm font-medium backdrop-blur-sm">
-          <ArrowLeft size={16} /> {t.labels.back}
+        <button onClick={() => navigate("/")} aria-label={t.labels.close} title={t.labels.close} className="btn-icon -ml-2 mb-6">
+          <X size={18} strokeWidth={1.5} />
         </button>
         <p>Not found.</p>
       </div>
@@ -894,42 +937,45 @@ function ProjectPage({ lang }) {
   var next = list[(index + 1) % list.length];
 
   return (
-    <div
-      key={id}
-      className="min-h-dvh w-full bg-white dark:bg-neutral-950"
-      style={{ viewTransitionName: "project-card-" + project.id }}
-    >
-      <div className={slideDirRef.current === "next" ? "slide-in-next" : slideDirRef.current === "prev" ? "slide-in-prev" : (skipEntranceRef.current ? "" : "page-content")}>
+    <div key={id} data-project-page="" className="min-h-dvh w-full">
+      {/* The whole page (controls included) takes part in the zoom entrance;
+          on previous/next only the article slides, so the close and arrow
+          buttons stay perfectly still. */}
+      <div
+        className={zoomEnterRef.current ? "pt-enter" : (slideDirRef.current || skipEntranceRef.current) ? "" : "page-content"}
+        style={zoomEnterRef.current ? { "--pt-enter": ZOOM_TIMINGS[zoomEnterRef.current].enter + "ms" } : undefined}
+      >
         <div className="mx-auto max-w-4xl px-4 pt-16">
           <div className="mb-12 flex items-center justify-between">
-            <button onClick={() => { pendingHomeCardId = project.id; withViewTransition(navigate, "/"); }} className="inline-flex items-center gap-2 rounded-full border border-black/10 dark:border-white/10 bg-white/70 dark:bg-white/10 px-4 py-2 text-sm font-medium backdrop-blur-sm">
-              <ArrowLeft size={16} /> {t.labels.back}
+            <button onClick={() => closeProjectWithZoom(navigate, project)} aria-label={t.labels.close} title={t.labels.close} className="btn-icon -ml-2">
+              <X size={18} strokeWidth={1.5} />
             </button>
             <div className="flex items-center gap-3">
               <Link
                 to={"/projects/" + prev.id}
                 onClick={(e) => { if (!isPlainClick(e)) return; e.preventDefault(); navigateSlide(navigate, "/projects/" + prev.id, "prev"); }}
                 aria-label={t.labels.prevProject}
-                className="flex h-8 w-8 items-center justify-center rounded-full border border-black/10 dark:border-white/10 bg-white/70 dark:bg-white/10 backdrop-blur-sm"
+                className="btn-icon"
               >
-                <ChevronLeft size={16} />
+                <ChevronLeft size={16} strokeWidth={1.5} />
               </Link>
               <Link
                 to={"/projects/" + next.id}
                 onClick={(e) => { if (!isPlainClick(e)) return; e.preventDefault(); navigateSlide(navigate, "/projects/" + next.id, "next"); }}
                 aria-label={t.labels.nextProject}
-                className="flex h-8 w-8 items-center justify-center rounded-full border border-black/10 dark:border-white/10 bg-white/70 dark:bg-white/10 backdrop-blur-sm"
+                className="btn-icon"
               >
-                <ChevronRight size={16} />
+                <ChevronRight size={16} strokeWidth={1.5} />
               </Link>
             </div>
           </div>
 
+          <div className={slideDirRef.current === "next" ? "slide-in-next" : slideDirRef.current === "prev" ? "slide-in-prev" : ""}>
           {/* Article header — headline + deck */}
           <header className="mx-auto max-w-[680px] pt-2">
-            <h1 className="text-4xl font-semibold leading-[1.05] tracking-tight sm:text-5xl md:text-[3.5rem]">{project.title}</h1>
+            <h1 className="t-display">{project.title}</h1>
             {project.tagline ? (
-              <p className="mt-4 text-xl leading-relaxed text-black/55 dark:text-white/55 sm:text-2xl">{project.tagline}</p>
+              <p className="t-title mt-4 text-black/55 dark:text-white/55">{project.tagline}</p>
             ) : null}
           </header>
 
@@ -938,19 +984,22 @@ function ProjectPage({ lang }) {
             <img
               src={project.image}
               alt={project.title}
-              style={{ viewTransitionName: "project-img-" + project.id }}
-              className="aspect-[16/9] w-full rounded-2xl object-cover ring-1 ring-black/5 dark:ring-white/10"
+              loading="eager"
+              decoding="sync"
+              fetchpriority="high"
+              className="lead-shadow aspect-[16/9] w-full object-cover ring-1 ring-black/[0.04] dark:ring-white/10"
             />
           </figure>
 
           {/* Article body — labelled paragraphs (Contexte / Démarche / Résultat…) */}
           <div className="mx-auto mt-12 max-w-[680px] space-y-6 pb-24 sm:mt-16 sm:pb-32">
             {(project.sections || []).map((s, i) => (
-              <p key={i} className="text-lg leading-relaxed text-black/75 dark:text-white/75 sm:text-xl sm:leading-[1.75]">
-                <strong className="font-semibold text-black dark:text-white">{s.label}. </strong>
+              <p key={i} className="t-body text-black/75 dark:text-white/75">
+                <strong className="font-medium text-black dark:text-white">{s.label}. </strong>
                 {s.text}
               </p>
             ))}
+          </div>
           </div>
         </div>
       </div>
@@ -966,7 +1015,15 @@ function ProjectPage({ lang }) {
 // remount on every project-to-project navigation.
 function ProjectPageRoute({ lang }) {
   var params = useParams();
-  return <ProjectPage key={params.id} lang={lang} />;
+  var projects = CONTENT[lang].projects || [];
+  // The project's ambient colours stay behind its page (fainter than on hover)
+  // and cross-fade when moving to the previous/next project.
+  return (
+    <>
+      <AmbientBackdrop projects={projects} activeId={params.id} variant="page" />
+      <ProjectPage key={params.id} lang={lang} />
+    </>
+  );
 }
 
 export default function App() {
