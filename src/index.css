@@ -590,6 +590,14 @@ main.idle-away .intro-ui { pointer-events: none; }
 }
 .idle-talk.is-type .type-caret::after { animation: none; }
 .idle-talk.is-leave { opacity: 0; filter: blur(3px); }
+/* The over-long design paragraph: smaller so it fits, still a lot of it. */
+.idle-talk.is-rant {
+  max-width: 38rem;
+  font-size: 1.125rem;
+  line-height: 1.55;
+  letter-spacing: -0.01em;
+}
+@media (min-width: 640px) { .idle-talk.is-rant { font-size: 1.25rem; } }
 @media (prefers-reduced-motion: reduce) {
   .idle-veil, .idle-veil.on, main .intro-title, main.idle-away .intro-title { transition: none !important; }
 }

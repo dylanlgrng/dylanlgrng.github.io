@@ -558,20 +558,26 @@ function introSegments(lang) {
 // one at a time (typed, left to be read, erased). The slightest movement
 // brings everything back at once; after a new quiet spell the conversation
 // picks up where it stopped. Once every line is said, the page wakes up.
+// A line is a string, or { text, rant: true } for the long paragraph typed at
+// full speed (smaller, so it fits) and then wiped in one go.
 const IDLE_LINES = {
   fr: [
     "Vous êtes toujours là ?",
     "Vous attendez que je dise autre chose ?",
     "Bon. Peut-être que oui…",
-    "Je peux parler design très longtemps, vous savez.",
-    "Vraiment très longtemps.",
-    "Dieter Rams disait « moins, mais mieux ».",
-    "J’essaie de m’y tenir. Ce site en est la preuve, non ?",
-    "Jony Ive aussi, évidemment. Une grosse inspiration.",
+    "Je suis landais, de Mont-de-Marsan. Vous êtes plutôt madeleine ou pastis ?",
+    "J’adore parler design.",
+    { rant: true, text: "Le design, ce n’est pas faire joli, c’est faire juste. C’est comprendre les gens avant de dessiner le moindre pixel, poser les bonnes questions, observer, tester, se tromper, recommencer. C’est enlever plutôt qu’ajouter, chercher la forme la plus simple qui résout le vrai problème, penser accessibilité dès le départ, penser sobriété aussi, parce que chaque octet compte. C’est construire des design systems cohérents pour que les équipes avancent plus vite et mieux, aligner le produit, la tech et le métier, défendre l’utilisateur en réunion quand personne d’autre ne le fait, et puis mesurer, itérer, encore et encore, jusqu’à ce que l’interface disparaisse et qu’il ne reste que l’usage." },
+    "Haha, vous avez eu peur !",
+    "Dieter Rams disait « Less, but better ». J’essaie de m’y tenir.",
+    "Ce site en est une belle preuve, non ?",
+    "Désolé, ça fait un peu PNJ de citer Dieter Rams.",
+    "Et vous, Philippe Starck, vous aimez bien ? Ou pas ? :)",
     "Petite confidence : j’adore la Nissan Cube.",
     "Et l’Audi A2. Oui, sérieusement.",
-    "Et vous, Philippe Starck, vous aimez bien ? Ou pas ?",
-    "Je ne juge pas. Enfin, un peu.",
+    "Mon top 4 Letterboxd : Tár, American Psycho, Stéphane et Perfect Days.",
+    "La photo argentique, c’est vraiment cool.",
+    "Mais le triangle d’exposition et moi, ce n’est toujours pas ça.",
     "Bon, vous pouvez ouvrir un projet, hein.",
     "Ou rester là. C’est sympa aussi."
   ],
@@ -579,20 +585,24 @@ const IDLE_LINES = {
     "Are you still there?",
     "Waiting for me to say something else?",
     "Well. Maybe you are…",
-    "I can talk about design for a long time, you know.",
-    "A really long time.",
-    "Dieter Rams said “less, but better”.",
-    "I try to live by it. This site is proof, right?",
-    "Jony Ive too, of course. A big inspiration.",
+    "I’m from the Landes, from Mont-de-Marsan. Are you more madeleine or pastis?",
+    "I love talking about design.",
+    { rant: true, text: "Design isn’t about making things pretty, it’s about getting them right. It’s understanding people before drawing a single pixel, asking the right questions, observing, testing, getting it wrong, starting over. It’s taking away rather than adding, looking for the simplest form that solves the real problem, thinking about accessibility from day one, and about sobriety too, because every byte counts. It’s building consistent design systems so teams move faster and better, aligning product, tech and business, standing up for the user in meetings when nobody else does, and then measuring, iterating, again and again, until the interface disappears and only the experience remains." },
+    "Haha, got you scared!",
+    "Dieter Rams said “Less, but better”. I try to live by it.",
+    "This site is pretty good proof, right?",
+    "Sorry, quoting Dieter Rams is a bit NPC.",
+    "What about Philippe Starck? Do you like him? Or not? :)",
     "Confession: I love the Nissan Cube.",
     "And the Audi A2. Yes, seriously.",
-    "What about Philippe Starck? Do you like him? Or not?",
-    "No judgement. Well, a little.",
+    "My Letterboxd top 4: Tár, American Psycho, Stéphane and Perfect Days.",
+    "Film photography is really cool.",
+    "But the exposure triangle and I still aren’t quite friends.",
     "Anyway, feel free to open a project.",
     "Or stay here. That’s nice too."
   ]
 };
-var IDLE_FIRST_MS = 20000;  // quiet time before the first line
+var IDLE_FIRST_MS = 13000;  // quiet time before the first line
 var IDLE_AGAIN_MS = 12000;  // quiet time before resuming after an interruption
 
 var IDLE_DIM_MS = 2400;     // veil + fade before the first word
@@ -600,6 +610,7 @@ var IDLE_DIM_MS = 2400;     // veil + fade before the first word
 function IdleTalk({ lang, enabled, onAway }) {
   var [text, setText] = useState("");
   var [mode, setMode] = useState("off"); // off | type | hold | erase | leave
+  var [rant, setRant] = useState(false);
   var [away, setAway] = useState(false);
   var nextRef = useRef(0); // index of the next line to say
   var onAwayRef = useRef(onAway);
@@ -630,28 +641,38 @@ function IdleTalk({ lang, enabled, onAway }) {
       try {
         await sleep(IDLE_DIM_MS, my);
         while (nextRef.current < lines.length) {
-          var line = lines[nextRef.current];
+          var entry = lines[nextRef.current];
+          var rant = typeof entry === "object";
+          var line = rant ? entry.text : entry;
+          setRant(rant);
           setMode("type");
           if (reduce) { current = line; setText(line); }
-          else {
+          else if (rant) {
+            // way too fast, on purpose
+            for (var r = 3; r < line.length + 3; r += 3) {
+              await sleep(11, my);
+              current = line.slice(0, r); setText(current);
+            }
+          } else {
             for (var i = 1; i <= line.length; i++) {
-              await sleep(42 + Math.random() * 40 + (/[,.?…]/.test(line[i - 2] || "") ? 160 : 0), my);
+              await sleep(42 + Math.random() * 40 + (/[,.?…!]/.test(line[i - 2] || "") ? 160 : 0), my);
               current = line.slice(0, i); setText(current);
             }
           }
           setMode("hold");
           nextRef.current += 1; // fully said: counts as heard
-          await sleep(2000 + line.length * 45, my);
+          await sleep(rant ? 1300 : 2000 + line.length * 45, my);
           setMode("erase");
           if (reduce) { current = ""; setText(""); }
           else {
-            for (var j = line.length - 1; j >= 0; j--) {
-              await sleep(16, my);
-              current = line.slice(0, j); setText(current);
+            var chunk = rant ? 14 : 1;
+            for (var j = line.length - chunk; j > -chunk; j -= chunk) {
+              await sleep(rant ? 9 : 16, my);
+              current = line.slice(0, Math.max(0, j)); setText(current);
             }
           }
           setMode("off");
-          await sleep(1400, my);
+          await sleep(rant ? 450 : 1400, my);
         }
         // Everything has been said: the page wakes up on its own.
         goAway(false);
@@ -681,7 +702,7 @@ function IdleTalk({ lang, enabled, onAway }) {
   return (
     <>
       {createPortal(<div className={"idle-veil" + (away ? " on" : "")} aria-hidden="true" />, document.body)}
-      <p className={"idle-talk t-display is-" + mode} aria-hidden="true">
+      <p className={"idle-talk is-" + mode + (rant ? " is-rant" : " t-display")} aria-hidden="true">
         {text}
         {mode === "type" || mode === "hold" || (mode === "erase" && text) ? <span className="type-caret" /> : null}
       </p>
