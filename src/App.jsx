@@ -518,18 +518,146 @@ function getGreeting(lang) {
   return { prefix: "Hi, I’m", suffix: "," };
 }
 
-function IntroTitle({ lang }) {
+// Opening sequence: on arrival a text cursor blinks, types the greeting word,
+// pauses, then types the rest of the headline (on the last line it first types
+// "Smile", hesitates and erases it before "UX Republic", a nod to the merger); only then does the rest of the
+// interface appear (see Home). Untyped characters are already laid out but
+// invisible, so nothing ever shifts while typing. Played once per visit, only
+// when the visit starts on the home page, and never with reduced motion.
+var introPending = (function () {
+  if (typeof window === "undefined") return false;
+  var h = window.location.hash;
+  var onHome = !h || h === "#" || h === "#/";
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  return onHome && !reduce;
+})();
+
+function introSegments(lang) {
   var t = CONTENT[lang];
-  var greeting = getGreeting(lang);
+  var g = getGreeting(lang);
+  return [
+    { text: g.prefix + " " },
+    { text: "Dylan", href: t.about.contact.linkedin },
+    { text: g.suffix },
+    { br: true },
+    { text: "Product Designer " + (lang === "fr" ? "chez" : "at") },
+    { br: true },
+    { text: "UX Republic " + (lang === "fr" ? "à" : "in") + " ", draft: "Smile" },
+    { text: "Bordeaux", href: "https://www.google.com/maps/search/?api=1&query=Bordeaux" },
+    { text: "." }
+  ];
+}
+// Length of the first beat: the greeting word ("Bonjour", "Bonsoir",
+// "Bon appétit,", "Hi,", "Good evening,").
+function introFirstBeat(prefix) {
+  var comma = prefix.indexOf(",");
+  if (comma !== -1) return comma + 1;
+  var space = prefix.indexOf(" ");
+  return space === -1 ? prefix.length : space;
+}
+
+function IntroTitle({ lang, typing, onTyped }) {
+  var segs = introSegments(lang);
+  var total = segs.reduce(function (n, sg) { return n + (sg.br ? 1 : sg.text.length); }, 0);
+  var [count, setCount] = useState(typing ? 0 : total);
+  var [phase, setPhase] = useState(typing ? "wait" : "done"); // wait | type | pause | end | done
+  var [draft, setDraft] = useState(""); // transient text typed then erased
+
+  useEffect(function () {
+    if (!typing) return;
+    var flat = [];
+    segs.forEach(function (sg) {
+      if (sg.br) flat.push("\n");
+      else for (var k = 0; k < sg.text.length; k++) flat.push(sg.text[k]);
+    });
+    var firstBeat = introFirstBeat(getGreeting(lang).prefix);
+    // flat index where the draft segment starts, and its draft word
+    var draftAt = -1, draftWord = "";
+    var pos = 0;
+    segs.forEach(function (sg) {
+      if (sg.draft && draftAt === -1) { draftAt = pos; draftWord = sg.draft; }
+      pos += sg.br ? 1 : sg.text.length;
+    });
+    var timers = [];
+    var t = 650; // cursor blinks alone for a moment
+    function at(ms, fn) { timers.push(window.setTimeout(fn, ms)); }
+    at(t, function () { setPhase("type"); });
+    for (var i = 0; i < flat.length; i++) {
+      (function (i) {
+        var ch = flat[i];
+        var prev = flat[i - 1];
+        if (i === firstBeat) {
+          // breath after the greeting word
+          at(t, function () { setPhase("pause"); });
+          t += 520;
+          at(t, function () { setPhase("type"); });
+        }
+        if (i === draftAt) {
+          // type the draft word, hesitate, erase it quickly
+          t += 90;
+          for (var d = 1; d <= draftWord.length; d++) {
+            (function (d) { t += 55 + Math.random() * 35; at(t, function () { setDraft(draftWord.slice(0, d)); }); })(d);
+          }
+          at(t + 20, function () { setPhase("pause"); });
+          t += 420;
+          at(t, function () { setPhase("type"); });
+          for (var e2 = draftWord.length - 1; e2 >= 0; e2--) {
+            (function (e2) { t += 38; at(t, function () { setDraft(draftWord.slice(0, e2)); }); })(e2);
+          }
+          t += 140;
+        }
+        var step = i < firstBeat ? 95 + Math.random() * 45 : 30 + Math.random() * 26;
+        if (prev === "," || prev === ".") step += 170;
+        if (ch === "\n") step = 60;
+        if (prev === "\n") step += 90;
+        t += step;
+        at(t, function () { setCount(i + 1); });
+      })(i);
+    }
+    at(t + 80, function () { setPhase("end"); });
+    at(t + 620, function () { setPhase("done"); onTyped && onTyped(); });
+    return function () { timers.forEach(window.clearTimeout); };
+  }, []);
+
+  // Render each segment as typed part + invisible remainder; the caret sits at
+  // the boundary as a zero-width element so it never pushes text around.
+  var left = count;
+  var caretPlaced = false;
+  var showCaret = phase !== "done";
+  var children = segs.map(function (sg, idx) {
+    if (sg.br) {
+      left -= 1;
+      return <br key={idx} />;
+    }
+    var n = Math.max(0, Math.min(sg.text.length, left));
+    left -= sg.text.length;
+    // The caret goes where typing currently stands: in the first segment not
+    // yet complete, or after the last character once everything is typed.
+    var caretHere = showCaret && !caretPlaced && (n < sg.text.length || (count >= total && idx === segs.length - 1));
+    if (caretHere) caretPlaced = true;
+    // A draft word is drawn over the still-invisible text (absolutely placed,
+    // same baseline), so typing and erasing it never reflows the line.
+    var drafting = caretHere && draft && n === 0;
+    var inner = (
+      <>
+        {sg.text.slice(0, n)}
+        {caretHere && !drafting ? <span className="type-caret" aria-hidden="true" /> : null}
+        {n < sg.text.length ? (
+          <span className="type-rest">
+            {drafting ? <span className="type-draft" aria-hidden="true">{draft}<span className="type-caret" /></span> : null}
+            <span className="type-ghost">{sg.text.slice(n)}</span>
+          </span>
+        ) : null}
+      </>
+    );
+    return sg.href
+      ? <a key={idx} href={sg.href} target="_blank" rel="noreferrer" className="hover:underline underline-offset-4">{inner}</a>
+      : <span key={idx}>{inner}</span>;
+  });
+
   return (
-    <h1 className="t-display">
-      {greeting.prefix}{" "}
-      <a href={t.about.contact.linkedin} target="_blank" rel="noreferrer" className="hover:underline underline-offset-4">Dylan</a>{greeting.suffix}
-      <br />
-      Product Designer {lang === "fr" ? "chez" : "at"}
-      <br />
-      UX Republic {lang === "fr" ? "à" : "in"}{" "}
-      <a href="https://www.google.com/maps/search/?api=1&query=Bordeaux" target="_blank" rel="noreferrer" className="hover:underline underline-offset-4">Bordeaux</a>.
+    <h1 className={"t-display intro-title is-" + phase} aria-label={segs.map(function (sg) { return sg.br ? " " : sg.text; }).join("")}>
+      {children}
     </h1>
   );
 }
@@ -688,6 +816,11 @@ function Home({ lang, setLang, theme, setTheme, open, setOpen }) {
   // shared-element morph already handles the arrival, and playing both at once
   // is what causes the other cards to flicker/move).
   var returnRef = useRef(pendingHomeReturn);
+  // Opening sequence (first arrival on the home page only).
+  var [introRunning, setIntroRunning] = useState(introPending && !pendingHomeReturn);
+  var introAtMountRef = useRef(introRunning); // no second entrance once it ends
+  useEffect(function () { introPending = false; }, []);
+  var lockProps = introRunning ? { inert: "" } : {};
   var skipEntranceRef = useRef(!!returnRef.current || document.documentElement.classList.contains("lang-scramble"));
   var mainRef = useRef(null);
   // Coming back from a project: zoom the home back out so it settles on that
@@ -713,15 +846,17 @@ function Home({ lang, setLang, theme, setTheme, open, setOpen }) {
   useEffect(function () { if (open !== "projects") setHoverId(null); }, [open]);
 
   return (
-    <main ref={mainRef} data-home="" className={(skipEntranceRef.current ? "" : "page-content ") + "flex min-h-dvh flex-col"}>
-      <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 pt-4">
+    <main ref={mainRef} data-home="" className={(skipEntranceRef.current || introAtMountRef.current ? "" : "page-content ") + "flex min-h-dvh flex-col" + (introRunning ? " intro-running" : "")} aria-busy={introRunning ? "true" : undefined}>
+      <div className="intro-ui mx-auto w-full max-w-6xl px-4 sm:px-6 pt-4" {...lockProps}>
         <TopRightControls lang={lang} setLang={setLang} theme={theme} setTheme={setTheme} />
       </div>
 
       <div className="mx-auto mt-auto w-full max-w-6xl px-4 sm:px-6">
-        <div className="pb-4 select-none">
-          <IntroTitle lang={lang} />
+        <div className="pb-4 select-none" {...lockProps}>
+          <IntroTitle lang={lang} typing={introRunning} onTyped={() => setIntroRunning(false)} />
         </div>
+
+        <div className="intro-ui intro-ui-late" {...lockProps}>
 
         <SectionRow label={t.labels.about} isOpen={open === "about"} onToggle={() => setOpen(open === "about" ? null : "about")}>
           {/* Intro row: portrait, name and title, contact buttons on the right */}
@@ -762,6 +897,7 @@ function Home({ lang, setLang, theme, setTheme, open, setOpen }) {
           </ul>
           <AmbientBackdrop projects={t.projects || []} activeId={hoverId} />
         </SectionRow>
+        </div>
       </div>
     </main>
   );
