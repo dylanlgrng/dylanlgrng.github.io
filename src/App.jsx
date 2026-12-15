@@ -567,7 +567,7 @@ const IDLE_LINES = {
     "Bon. Peut-être que oui…",
     "Je suis landais, de Mont-de-Marsan. Vous êtes plutôt madeleine ou pastis ?",
     "J’adore parler design.",
-    { rant: true, text: "Le design, ce n’est pas faire joli, c’est faire juste. C’est comprendre les gens avant de dessiner le moindre pixel, poser les bonnes questions, observer, tester, se tromper, recommencer. C’est enlever plutôt qu’ajouter, chercher la forme la plus simple qui résout le vrai problème, penser accessibilité dès le départ, penser sobriété aussi, parce que chaque octet compte. C’est construire des design systems cohérents pour que les équipes avancent plus vite et mieux, aligner le produit, la tech et le métier, défendre l’utilisateur en réunion quand personne d’autre ne le fait, et puis mesurer, itérer, encore et encore, jusqu’à ce que l’interface disparaisse et qu’il ne reste que l’usage." },
+    { rant: true, text: "Le design, ce n’est pas faire joli, c’est faire juste. C’est comprendre les gens avant de dessiner le moindre pixel, poser les bonnes questions, observer, écouter, tester, se tromper, recommencer. C’est enlever plutôt qu’ajouter, chercher la forme la plus simple qui résout le vrai problème, et accepter que la bonne idée soit souvent la plus évidente, une fois qu’on l’a trouvée. C’est penser accessibilité dès le départ, pas à la fin, parce qu’une interface qui exclut quelqu’un est une interface ratée. C’est penser sobriété aussi, parce que chaque octet compte, chaque image, chaque requête, chaque animation qu’on ajoute juste parce qu’on peut. C’est construire des design systems cohérents, documentés, vivants, pour que les équipes avancent plus vite et mieux, sans réinventer un bouton à chaque sprint. C’est soigner la typographie, l’espacement, les états vides, les messages d’erreur, les micro-interactions que personne ne remarque mais que tout le monde ressent. C’est prototyper tôt, montrer des choses imparfaites, recueillir des retours honnêtes et ne pas tomber amoureux de ses maquettes. C’est aligner le produit, la tech et le métier, traduire des contraintes en décisions, défendre l’utilisateur en réunion quand personne d’autre ne le fait, et savoir dire non avec de bons arguments. C’est aussi apprivoiser l’intelligence artificielle sans perdre son regard critique, garder l’humain au centre, douter, apprendre en permanence, lire, regarder ce que font les autres, s’inspirer de Dieter Rams, de Jony Ive, des objets du quotidien qui marchent tout simplement bien. Et puis mesurer, itérer, encore et encore, corriger les détails, revenir sur ses choix, recommencer une dernière fois, puis encore une, jusqu’à ce que l’interface disparaisse et qu’il ne reste que l’usage, simple, clair, évident, presque invisible." },
     "Haha, vous avez eu peur !",
     "Dieter Rams disait « Less, but better ». J’essaie de m’y tenir.",
     "Ce site en est une belle preuve, non ?",
@@ -587,7 +587,7 @@ const IDLE_LINES = {
     "Well. Maybe you are…",
     "I’m from the Landes, from Mont-de-Marsan. Are you more madeleine or pastis?",
     "I love talking about design.",
-    { rant: true, text: "Design isn’t about making things pretty, it’s about getting them right. It’s understanding people before drawing a single pixel, asking the right questions, observing, testing, getting it wrong, starting over. It’s taking away rather than adding, looking for the simplest form that solves the real problem, thinking about accessibility from day one, and about sobriety too, because every byte counts. It’s building consistent design systems so teams move faster and better, aligning product, tech and business, standing up for the user in meetings when nobody else does, and then measuring, iterating, again and again, until the interface disappears and only the experience remains." },
+    { rant: true, text: "Design isn’t about making things pretty, it’s about getting them right. It’s understanding people before drawing a single pixel, asking the right questions, observing, listening, testing, getting it wrong, starting over. It’s taking away rather than adding, looking for the simplest form that solves the real problem, and accepting that the right idea is often the most obvious one, once you’ve found it. It’s thinking about accessibility from day one, not at the end, because an interface that leaves someone out is a failed interface. It’s thinking about sobriety too, because every byte counts, every image, every request, every animation added just because we can. It’s building consistent, documented, living design systems so teams move faster and better, without reinventing a button every sprint. It’s caring about typography, spacing, empty states, error messages, the micro-interactions nobody notices but everybody feels. It’s prototyping early, showing imperfect things, gathering honest feedback and never falling in love with your mockups. It’s aligning product, tech and business, turning constraints into decisions, standing up for the user in meetings when nobody else does, and knowing how to say no with good arguments. It’s also taming artificial intelligence without losing your critical eye, keeping people at the centre, doubting, learning all the time, reading, looking at what others do, drawing on Dieter Rams, Jony Ive, everyday objects that simply work well. And then measuring, iterating, again and again, fixing the details, revisiting your choices, starting over one last time, then once more, until the interface disappears and only the experience remains, simple, clear, obvious, almost invisible." },
     "Haha, got you scared!",
     "Dieter Rams said “Less, but better”. I try to live by it.",
     "This site is pretty good proof, right?",
@@ -602,6 +602,17 @@ const IDLE_LINES = {
     "Or stay here. That’s nice too."
   ]
 };
+// French typography: thin non-breaking spaces before ? ! : ; » and after «,
+// so a punctuation mark can never be pushed alone onto the next line.
+function frenchSpacing(str) {
+  return str
+    .replace(/ ([?!:;»])/g, "\u202F$1")
+    .replace(/« /g, "«\u202F");
+}
+IDLE_LINES.fr = IDLE_LINES.fr.map(function (l) {
+  return typeof l === "string" ? frenchSpacing(l) : { rant: l.rant, text: frenchSpacing(l.text) };
+});
+
 var IDLE_FIRST_MS = 13000;  // quiet time before the first line
 var IDLE_AGAIN_MS = 12000;  // quiet time before resuming after an interruption
 
@@ -611,6 +622,7 @@ function IdleTalk({ lang, enabled, onAway }) {
   var [text, setText] = useState("");
   var [mode, setMode] = useState("off"); // off | type | hold | erase | leave
   var [rant, setRant] = useState(false);
+  var [full, setFull] = useState(""); // the whole current line, laid out invisibly
   var [away, setAway] = useState(false);
   var nextRef = useRef(0); // index of the next line to say
   var onAwayRef = useRef(onAway);
@@ -645,12 +657,13 @@ function IdleTalk({ lang, enabled, onAway }) {
           var rant = typeof entry === "object";
           var line = rant ? entry.text : entry;
           setRant(rant);
+          setFull(line);
           setMode("type");
           if (reduce) { current = line; setText(line); }
           else if (rant) {
             // way too fast, on purpose
-            for (var r = 3; r < line.length + 3; r += 3) {
-              await sleep(11, my);
+            for (var r = 16; r < line.length + 16; r += 16) {
+              await sleep(9, my);
               current = line.slice(0, r); setText(current);
             }
           } else {
@@ -661,17 +674,18 @@ function IdleTalk({ lang, enabled, onAway }) {
           }
           setMode("hold");
           nextRef.current += 1; // fully said: counts as heard
-          await sleep(rant ? 1300 : 2000 + line.length * 45, my);
+          await sleep(rant ? 1600 : 2000 + line.length * 45, my);
           setMode("erase");
           if (reduce) { current = ""; setText(""); }
           else {
-            var chunk = rant ? 14 : 1;
+            var chunk = rant ? 70 : 1;
             for (var j = line.length - chunk; j > -chunk; j -= chunk) {
-              await sleep(rant ? 9 : 16, my);
+              await sleep(rant ? 8 : 16, my);
               current = line.slice(0, Math.max(0, j)); setText(current);
             }
           }
           setMode("off");
+          setFull("");
           await sleep(rant ? 450 : 1400, my);
         }
         // Everything has been said: the page wakes up on its own.
@@ -682,7 +696,7 @@ function IdleTalk({ lang, enabled, onAway }) {
       if (isAway) {
         token++; // stops the running conversation
         goAway(false);
-        if (current) { setMode("leave"); window.setTimeout(function () { setText(""); setMode("off"); }, 350); }
+        if (current) { setMode("leave"); window.setTimeout(function () { setText(""); setFull(""); setMode("off"); }, 350); }
         current = "";
       }
       window.clearTimeout(idleTimer);
@@ -702,9 +716,15 @@ function IdleTalk({ lang, enabled, onAway }) {
   return (
     <>
       {createPortal(<div className={"idle-veil" + (away ? " on" : "")} aria-hidden="true" />, document.body)}
+      {/* A line is laid out whole from its first letter (the rest invisible),
+          so line breaks are final and nothing jumps while typing or erasing.
+          The design rant instead grows upwards, its oldest lines fading off. */}
       <p className={"idle-talk is-" + mode + (rant ? " is-rant" : " t-display")} aria-hidden="true">
-        {text}
-        {mode === "type" || mode === "hold" || (mode === "erase" && text) ? <span className="type-caret" /> : null}
+        <span className="idle-talk-inner">
+          {text}
+          {mode === "type" || mode === "hold" || (mode === "erase" && text) ? <span className="type-caret" /> : null}
+          {!rant && full && full.length > text.length && full.startsWith(text) ? <span className="type-ghost">{full.slice(text.length)}</span> : null}
+        </span>
       </p>
     </>
   );
@@ -953,7 +973,7 @@ function CopyButton({ Icon, value, copiedLabel }) {
         <Glyph size={16} strokeWidth={1.5} className={copied ? "copied-pop" : ""} />
       </button>
       {(hover || copied) ? (
-        <div className="tooltip-in t-micro absolute right-0 top-full z-50 mt-2 whitespace-nowrap border border-black/10 dark:border-white/10 bg-white dark:bg-neutral-900 px-2.5 py-1.5 shadow-lg ring-1 ring-black/5 dark:ring-white/5">
+        <div className="tooltip-in t-micro absolute left-0 sm:left-auto sm:right-0 top-full z-50 mt-2 whitespace-nowrap border border-black/10 dark:border-white/10 bg-white dark:bg-neutral-900 px-2.5 py-1.5 shadow-lg ring-1 ring-black/5 dark:ring-white/5">
           <span>{value}</span>
           {copied ? <span className="ml-2 font-medium">✓ {copiedLabel}</span> : null}
         </div>
@@ -1018,11 +1038,11 @@ function Home({ lang, setLang, theme, setTheme, open, setOpen }) {
           {/* Intro row: portrait, name and title, contact buttons on the right */}
           <div className="about-head reveal" style={{ "--i": 0 }}>
             <img src={t.about.photo} alt={"Portrait de " + t.about.name} loading="lazy" decoding="async" className="about-portrait" />
-            <div className="min-w-0 flex-1">
+            <div className="about-name min-w-0">
               <h2 className="t-title font-medium">{t.about.name}</h2>
               <p className="t-small text-black/55 dark:text-white/55">{t.about.role}</p>
             </div>
-            <div className="-mr-2 flex shrink-0 items-center gap-1">
+            <div className="about-contact">
               <CopyButton Icon={Phone} value={t.about.contact.phone} copiedLabel={t.labels.copied} />
               <CopyButton Icon={Mail} value={t.about.contact.email} copiedLabel={t.labels.copied} />
             </div>

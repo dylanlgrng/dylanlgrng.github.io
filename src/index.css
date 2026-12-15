@@ -78,21 +78,44 @@ body {
    right, all vertically centred), then the text in one calm column at body
    size, then the film strip full-bleed. */
 .about-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas: "photo name" "photo contact";
+  align-items: end;
+  column-gap: 1.1rem;
+  row-gap: 0.35rem;
+  padding-top: 0.5rem;
+}
+.about-head > img { grid-area: photo; }
+.about-name { grid-area: name; }
+.about-contact {
+  grid-area: contact;
+  align-self: start;
   display: flex;
   align-items: center;
-  gap: 1.1rem;
-  padding-top: 0.5rem;
+  gap: 0.25rem;
+  margin-left: -0.5rem; /* optical: icons line up with the text edge */
+}
+@media (min-width: 640px) {
+  /* one row: photo, name and title, contact buttons pushed right */
+  .about-head {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: "photo name contact";
+    align-items: center;
+    row-gap: 0;
+  }
+  .about-contact { align-self: center; margin-left: 0; margin-right: -0.5rem; }
 }
 .about-portrait {
   flex: none;
   display: block;
-  width: 4.5rem;
-  height: 4.5rem;
+  width: 8rem;
+  height: 8rem;
   object-fit: cover;
 }
 @media (min-width: 640px) {
-  .about-head { gap: 1.35rem; }
-  .about-portrait { width: 5.5rem; height: 5.5rem; }
+  .about-head { column-gap: 2rem; }
+  .about-portrait { width: 12.5rem; height: 12.5rem; }
 }
 .about-main { max-width: 38rem; margin-top: 2rem; }
 .about-main p { color: rgba(0, 0, 0, 0.72); }
@@ -585,19 +608,29 @@ main.idle-away .intro-ui { pointer-events: none; }
   left: 0;
   bottom: 1rem; /* the title wrapper's bottom padding: same baseline area */
   max-width: 15em;
+  text-wrap: balance; /* even lines, no lone last word */
   pointer-events: none;
   transition: opacity 320ms var(--ease-out), filter 320ms var(--ease-out);
 }
 .idle-talk.is-type .type-caret::after { animation: none; }
 .idle-talk.is-leave { opacity: 0; filter: blur(3px); }
-/* The over-long design paragraph: smaller so it fits, still a lot of it. */
+/* The over-long design paragraph: smaller, pinned to the bottom and growing
+   upwards; whatever no longer fits fades out at the top of the screen. */
 .idle-talk.is-rant {
-  max-width: 38rem;
-  font-size: 1.125rem;
-  line-height: 1.55;
-  letter-spacing: -0.01em;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  max-width: 40rem;
+  max-height: calc(100dvh - 9rem);
+  overflow: hidden;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  letter-spacing: -0.005em;
+  text-wrap: pretty;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 7rem);
+          mask-image: linear-gradient(to bottom, transparent, #000 7rem);
 }
-@media (min-width: 640px) { .idle-talk.is-rant { font-size: 1.25rem; } }
+@media (min-width: 640px) { .idle-talk.is-rant { font-size: 1.0625rem; } }
 @media (prefers-reduced-motion: reduce) {
   .idle-veil, .idle-veil.on, main .intro-title, main.idle-away .intro-title { transition: none !important; }
 }
