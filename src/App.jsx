@@ -565,7 +565,7 @@ const IDLE_LINES = {
     "Vous êtes toujours là ?",
     "Vous attendez que je dise autre chose ?",
     "Bon. Peut-être que oui…",
-    "Je suis landais, de Mont-de-Marsan. Vous êtes plutôt madeleine ou pastis ?",
+    "Je suis landais, de Mont‑de‑Marsan. Vous êtes plutôt madeleine ou pastis ?",
     "J’adore parler design.",
     { rant: true, text: "Le design, ce n’est pas faire joli, c’est faire juste. C’est comprendre les gens avant de dessiner le moindre pixel, poser les bonnes questions, observer, écouter, tester, se tromper, recommencer. C’est enlever plutôt qu’ajouter, chercher la forme la plus simple qui résout le vrai problème, et accepter que la bonne idée soit souvent la plus évidente, une fois qu’on l’a trouvée. C’est penser accessibilité dès le départ, pas à la fin, parce qu’une interface qui exclut quelqu’un est une interface ratée. C’est penser sobriété aussi, parce que chaque octet compte, chaque image, chaque requête, chaque animation qu’on ajoute juste parce qu’on peut. C’est construire des design systems cohérents, documentés, vivants, pour que les équipes avancent plus vite et mieux, sans réinventer un bouton à chaque sprint. C’est soigner la typographie, l’espacement, les états vides, les messages d’erreur, les micro-interactions que personne ne remarque mais que tout le monde ressent. C’est prototyper tôt, montrer des choses imparfaites, recueillir des retours honnêtes et ne pas tomber amoureux de ses maquettes. C’est aligner le produit, la tech et le métier, traduire des contraintes en décisions, défendre l’utilisateur en réunion quand personne d’autre ne le fait, et savoir dire non avec de bons arguments. C’est aussi apprivoiser l’intelligence artificielle sans perdre son regard critique, garder l’humain au centre, douter, apprendre en permanence, lire, regarder ce que font les autres, s’inspirer de Dieter Rams, de Jony Ive, des objets du quotidien qui marchent tout simplement bien. Et puis mesurer, itérer, encore et encore, corriger les détails, revenir sur ses choix, recommencer une dernière fois, puis encore une, jusqu’à ce que l’interface disparaisse et qu’il ne reste que l’usage, simple, clair, évident, presque invisible." },
     "Haha, vous avez eu peur !",
@@ -585,7 +585,7 @@ const IDLE_LINES = {
     "Are you still there?",
     "Waiting for me to say something else?",
     "Well. Maybe you are…",
-    "I’m from the Landes, from Mont-de-Marsan. Are you more madeleine or pastis?",
+    "I’m from the Landes, from Mont‑de‑Marsan. Are you more madeleine or pastis?",
     "I love talking about design.",
     { rant: true, text: "Design isn’t about making things pretty, it’s about getting them right. It’s understanding people before drawing a single pixel, asking the right questions, observing, listening, testing, getting it wrong, starting over. It’s taking away rather than adding, looking for the simplest form that solves the real problem, and accepting that the right idea is often the most obvious one, once you’ve found it. It’s thinking about accessibility from day one, not at the end, because an interface that leaves someone out is a failed interface. It’s thinking about sobriety too, because every byte counts, every image, every request, every animation added just because we can. It’s building consistent, documented, living design systems so teams move faster and better, without reinventing a button every sprint. It’s caring about typography, spacing, empty states, error messages, the micro-interactions nobody notices but everybody feels. It’s prototyping early, showing imperfect things, gathering honest feedback and never falling in love with your mockups. It’s aligning product, tech and business, turning constraints into decisions, standing up for the user in meetings when nobody else does, and knowing how to say no with good arguments. It’s also taming artificial intelligence without losing your critical eye, keeping people at the centre, doubting, learning all the time, reading, looking at what others do, drawing on Dieter Rams, Jony Ive, everyday objects that simply work well. And then measuring, iterating, again and again, fixing the details, revisiting your choices, starting over one last time, then once more, until the interface disappears and only the experience remains, simple, clear, obvious, almost invisible." },
     "Haha, got you scared!",
@@ -619,10 +619,13 @@ var IDLE_AGAIN_MS = 12000;  // quiet time before resuming after an interruption
 var IDLE_DIM_MS = 2400;     // veil + fade before the first word
 
 function IdleTalk({ lang, enabled, onAway }) {
-  var [text, setText] = useState("");
-  var [mode, setMode] = useState("off"); // off | type | hold | erase | leave
+  var [history, setHistory] = useState([]); // lines already said, kept above
+  var [text, setText] = useState("");       // typed part of the current line
+  var [full, setFull] = useState("");       // the whole current line
+  var [lineKey, setLineKey] = useState(0);  // remounts the current line slot
+  var [mode, setMode] = useState("off");    // off | type | hold | erase
   var [rant, setRant] = useState(false);
-  var [full, setFull] = useState(""); // the whole current line, laid out invisibly
+  var [leaving, setLeaving] = useState(false);
   var [away, setAway] = useState(false);
   var nextRef = useRef(0); // index of the next line to say
   var onAwayRef = useRef(onAway);
@@ -635,12 +638,21 @@ function IdleTalk({ lang, enabled, onAway }) {
     var token = 0;
     var idleTimer = 0;
     var isAway = false;
-    var current = "";
+    var shown = false; // anything on screen
 
     function goAway(v) {
       isAway = v;
       setAway(v);
       if (onAwayRef.current) onAwayRef.current(v);
+    }
+    function clearAll() {
+      setHistory([]); setText(""); setFull(""); setMode("off"); setRant(false); setLeaving(false);
+      shown = false;
+    }
+    function fadeAndClear() {
+      if (!shown) { clearAll(); return; }
+      setLeaving(true);
+      window.setTimeout(clearAll, 420);
     }
     function sleep(ms, my) {
       return new Promise(function (res, rej) {
@@ -654,50 +666,50 @@ function IdleTalk({ lang, enabled, onAway }) {
         await sleep(IDLE_DIM_MS, my);
         while (nextRef.current < lines.length) {
           var entry = lines[nextRef.current];
-          var rant = typeof entry === "object";
-          var line = rant ? entry.text : entry;
-          setRant(rant);
-          setFull(line);
-          setMode("type");
-          if (reduce) { current = line; setText(line); }
-          else if (rant) {
+          var isRant = typeof entry === "object";
+          var line = isRant ? entry.text : entry;
+          // open a new slot at the bottom (older lines glide up), then type
+          setRant(isRant); setText(""); setFull(line); setLineKey(function (k) { return k + 1; });
+          setMode("type"); shown = true;
+          await sleep(isRant ? 60 : 420, my);
+          if (reduce) setText(line);
+          else if (isRant) {
             // way too fast, on purpose
-            for (var r = 16; r < line.length + 16; r += 16) {
-              await sleep(9, my);
-              current = line.slice(0, r); setText(current);
-            }
+            for (var r = 16; r < line.length + 16; r += 16) { await sleep(9, my); setText(line.slice(0, r)); }
           } else {
             for (var i = 1; i <= line.length; i++) {
               await sleep(42 + Math.random() * 40 + (/[,.?…!]/.test(line[i - 2] || "") ? 160 : 0), my);
-              current = line.slice(0, i); setText(current);
+              setText(line.slice(0, i));
             }
           }
           setMode("hold");
           nextRef.current += 1; // fully said: counts as heard
-          await sleep(rant ? 1600 : 2000 + line.length * 45, my);
-          setMode("erase");
-          if (reduce) { current = ""; setText(""); }
-          else {
-            var chunk = rant ? 70 : 1;
-            for (var j = line.length - chunk; j > -chunk; j -= chunk) {
-              await sleep(rant ? 8 : 16, my);
-              current = line.slice(0, Math.max(0, j)); setText(current);
-            }
+          if (isRant) {
+            // the joke: hold it a moment, then wipe it all at once
+            await sleep(1600, my);
+            setMode("erase");
+            if (!reduce) for (var j = line.length - 70; j > -70; j -= 70) { await sleep(8, my); setText(line.slice(0, Math.max(0, j))); }
+            setFull(""); setText(""); setMode("off");
+            await sleep(350, my);
+          } else {
+            await sleep(1500 + line.length * 38, my);
+            // said: the line joins the thread above, much lighter
+            setHistory(function (h) { return h.concat([line]); });
+            setFull(""); setText(""); setMode("off");
+            await sleep(700, my);
           }
-          setMode("off");
-          setFull("");
-          await sleep(rant ? 450 : 1400, my);
         }
         // Everything has been said: the page wakes up on its own.
+        await sleep(1800, my);
         goAway(false);
+        fadeAndClear();
       } catch (e) { /* interrupted */ }
     }
     function onActivity() {
       if (isAway) {
         token++; // stops the running conversation
         goAway(false);
-        if (current) { setMode("leave"); window.setTimeout(function () { setText(""); setFull(""); setMode("off"); }, 350); }
-        current = "";
+        fadeAndClear();
       }
       window.clearTimeout(idleTimer);
       if (nextRef.current < lines.length) idleTimer = window.setTimeout(talk, nextRef.current === 0 ? IDLE_FIRST_MS : IDLE_AGAIN_MS);
@@ -713,19 +725,28 @@ function IdleTalk({ lang, enabled, onAway }) {
     };
   }, [enabled, lang]);
 
+  var caret = mode === "type" || mode === "hold" || (mode === "erase" && text);
   return (
     <>
       {createPortal(<div className={"idle-veil" + (away ? " on" : "")} aria-hidden="true" />, document.body)}
-      {/* A line is laid out whole from its first letter (the rest invisible),
-          so line breaks are final and nothing jumps while typing or erasing.
-          The design rant instead grows upwards, its oldest lines fading off. */}
-      <p className={"idle-talk is-" + mode + (rant ? " is-rant" : " t-display")} aria-hidden="true">
-        <span className="idle-talk-inner">
-          {text}
-          {mode === "type" || mode === "hold" || (mode === "erase" && text) ? <span className="type-caret" /> : null}
-          {!rant && full && full.length > text.length && full.startsWith(text) ? <span className="type-ghost">{full.slice(text.length)}</span> : null}
-        </span>
-      </p>
+      {/* A thread pinned to the headline's baseline: said lines stay above,
+          much lighter, and each new line opens its slot at the bottom so the
+          older ones glide up. A regular line is laid out whole from its first
+          letter (the rest invisible), so its line breaks never jump. */}
+      <div className={"idle-talk" + (leaving ? " is-leave" : "") + (rant && full ? " has-rant" : "")} aria-hidden="true">
+        {history.map(function (l, i) {
+          return <p key={i} className="idle-line idle-past t-display" style={{ "--age": history.length - 1 - i }}>{l}</p>;
+        })}
+        {full ? (
+          <div key={lineKey} className={"idle-slot" + (rant ? " is-rant" : "")}>
+            <p className={"idle-line idle-now is-" + mode + (rant ? "" : " t-display")}>
+              {text}
+              {caret ? <span className="type-caret" /> : null}
+              {!rant && full.length > text.length && full.startsWith(text) ? <span className="type-ghost">{full.slice(text.length)}</span> : null}
+            </p>
+          </div>
+        ) : null}
+      </div>
     </>
   );
 }

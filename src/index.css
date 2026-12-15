@@ -606,31 +606,55 @@ main.idle-away .intro-ui { pointer-events: none; }
 .idle-talk {
   position: absolute;
   left: 0;
+  right: 0;
   bottom: 1rem; /* the title wrapper's bottom padding: same baseline area */
-  max-width: 15em;
-  text-wrap: balance; /* even lines, no lone last word */
-  pointer-events: none;
-  transition: opacity 320ms var(--ease-out), filter 320ms var(--ease-out);
-}
-.idle-talk.is-type .type-caret::after { animation: none; }
-.idle-talk.is-leave { opacity: 0; filter: blur(3px); }
-/* The over-long design paragraph: smaller, pinned to the bottom and growing
-   upwards; whatever no longer fits fades out at the top of the screen. */
-.idle-talk.is-rant {
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  max-width: 40rem;
-  max-height: calc(100dvh - 9rem);
+  /* spans up to near the top of the screen, lines stacked at its bottom */
+  height: calc(100dvh - 8rem);
   overflow: hidden;
+  pointer-events: none;
+  /* older lines fade out as they reach the top of the screen */
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 9rem);
+          mask-image: linear-gradient(to bottom, transparent, #000 9rem);
+  transition: opacity 400ms var(--ease-out), filter 400ms var(--ease-out);
+}
+.idle-talk.is-leave { opacity: 0; filter: blur(3px); }
+.idle-line {
+  max-width: 15em;
+  text-wrap: balance; /* even lines, no lone last word */
+}
+.idle-past {
+  margin-bottom: 0.45em;
+  /* the line just said at ~26%, each older one lighter still */
+  opacity: calc(0.26 - var(--age, 0) * 0.05);
+  transition: opacity 600ms var(--ease-out);
+  animation: idle-settle 700ms var(--ease-out) both;
+}
+.idle-past:nth-last-child(n+6) { opacity: 0.06; }
+@keyframes idle-settle { from { opacity: 1; } }
+/* A new line opens its slot (older lines glide up), then is typed in it. */
+.idle-slot {
+  display: grid;
+  grid-template-rows: 1fr;
+  animation: idle-open 420ms var(--ease-out) both;
+}
+.idle-slot > .idle-line { min-height: 0; overflow: hidden; }
+@keyframes idle-open { from { grid-template-rows: 0fr; } }
+.idle-slot.is-rant { animation: none; }
+.idle-now.is-type .type-caret::after { animation: none; }
+/* The over-long design paragraph: smaller, growing upwards; whatever no
+   longer fits fades out at the top. */
+.idle-slot.is-rant .idle-line {
+  max-width: 40rem;
   font-size: 0.9375rem;
   line-height: 1.5;
   letter-spacing: -0.005em;
   text-wrap: pretty;
-  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 7rem);
-          mask-image: linear-gradient(to bottom, transparent, #000 7rem);
 }
-@media (min-width: 640px) { .idle-talk.is-rant { font-size: 1.0625rem; } }
+@media (min-width: 640px) { .idle-slot.is-rant .idle-line { font-size: 1.0625rem; } }
+.idle-talk.has-rant .idle-past { opacity: 0.12; }
 @media (prefers-reduced-motion: reduce) {
   .idle-veil, .idle-veil.on, main .intro-title, main.idle-away .intro-title { transition: none !important; }
 }
