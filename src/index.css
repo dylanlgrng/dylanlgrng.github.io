@@ -602,17 +602,34 @@ main.idle-away .intro-ui {
   filter: blur(4px);
   transition: opacity 2200ms cubic-bezier(.4, 0, .2, 1), filter 2200ms cubic-bezier(.4, 0, .2, 1);
 }
-main.idle-away .intro-ui { pointer-events: none; }
+/* The faded interface stays clickable: a tap wakes the page AND acts. */
+/* Fixed layer over the viewport, aligned with the page column, so the lines
+   are visible wherever the page is scrolled. bottom / height are set inline
+   (on the greeting's baseline when it is on screen). */
+.idle-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+}
+.idle-column {
+  position: relative;
+  height: 100%;
+  max-width: 72rem;
+  margin-inline: auto;
+  padding-inline: 1rem;
+}
+@media (min-width: 640px) {
+  .idle-column { padding-inline: 1.5rem; }
+  .idle-talk { left: 1.5rem; right: 1.5rem; }
+}
 .idle-talk {
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 1rem; /* the title wrapper's bottom padding: same baseline area */
+  left: 1rem;
+  right: 1rem;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  /* spans up to near the top of the screen, lines stacked at its bottom */
-  height: calc(100dvh - 8rem);
   overflow: hidden;
   pointer-events: none;
   /* older lines fade out as they reach the top of the screen */

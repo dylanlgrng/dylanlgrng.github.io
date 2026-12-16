@@ -103,11 +103,19 @@ const CONTENT = {
       prevProject: "Projet précédent", nextProject: "Projet suivant", close: "Fermer", copied: "Copié !",
       info: {
         intro: "Ce portfolio a été éco‑conçu à Bordeaux en 2026.",
-        detail: "Aucun tracker, cookie ni police web, un hébergement statique et un code JavaScript léger. Les images, servies en WebP à la taille de chaque écran, ne se chargent qu'à l'approche d'un projet. Une première visite pèse moins de 50 Ko.",
-        co2Lead: "Une visite émet environ",
-        co2Value: "0,02 g de CO₂",
-        co2Note: "Estimation via le modèle Sustainable Web Design.",
-        footer: "Conçu par Dylan Lagrange, codé avec Claude (Anthropic)."
+        points: [
+          "Site statique, servi par un hébergeur vérifié vert par la Green Web Foundation.",
+          "Aucun tracker, cookie, police web ni service tiers : polices système et icônes SVG intégrées.",
+          "JavaScript réduit au minimum avec Preact : ≈ 39 Ko compressés, contre 74 Ko avec React.",
+          "Aucune image sur l’accueil. Celles des projets, en WebP déclinées en 800, 1 200 px et taille d’origine, ne se chargent qu’au survol ou au toucher d’un projet, à la taille de l’écran.",
+          "Animations en CSS, mises en pause hors écran et quand l’onglet est caché ; la préférence « réduire les animations » est respectée.",
+          "Première visite : ≈ 50 Ko en 4 requêtes, favicon de 3 Ko compris."
+        ],
+        co2Lead: "Une visite de l’accueil émet environ",
+        co2Value: "0,006 g de CO₂e",
+        co2Tail: ", soit environ 60 fois moins qu’une page web moyenne (0,36 g).",
+        co2Note: "Estimation selon le modèle Sustainable Web Design v4.",
+        footer: "Conçu par Dylan Lagrange, codé avec Claude Opus 5.5 (Anthropic)."
       }
     },
     about: {
@@ -137,11 +145,19 @@ const CONTENT = {
       prevProject: "Previous project", nextProject: "Next project", close: "Close", copied: "Copied!",
       info: {
         intro: "This portfolio was eco‑designed in Bordeaux in 2026.",
-        detail: "No trackers, cookies or webfonts, static hosting and lightweight JavaScript. Images are served as WebP sized for each screen and load only as you reach for a project. A first visit weighs under 50 KB.",
-        co2Lead: "A visit emits about",
-        co2Value: "0.02 g of CO₂",
-        co2Note: "Estimated with the Sustainable Web Design model.",
-        footer: "Designed by Dylan Lagrange, coded with Claude (Anthropic)."
+        points: [
+          "Static site, served by a host verified green by the Green Web Foundation.",
+          "No trackers, cookies, webfonts or third‑party services: system fonts and inline SVG icons.",
+          "JavaScript kept to a minimum with Preact: ≈ 39 KB compressed, versus 74 KB with React.",
+          "No images on the home page. Project images, as WebP in 800, 1,200 px and original sizes, load only when you hover or touch a project, at the size of your screen.",
+          "CSS animations, paused when off screen or when the tab is hidden; the “reduce motion” setting is respected.",
+          "First visit: ≈ 50 KB in 4 requests, including a 3 KB favicon."
+        ],
+        co2Lead: "A visit to the home page emits about",
+        co2Value: "0.006 g of CO₂e",
+        co2Tail: ", roughly 60 times less than an average web page (0.36 g).",
+        co2Note: "Estimated with the Sustainable Web Design model v4.",
+        footer: "Designed by Dylan Lagrange, coded with Claude Opus 5.5 (Anthropic)."
       }
     },
     about: {
@@ -565,12 +581,13 @@ function introSegments(lang) {
   ];
 }
 
-// Idle talk: if the visitor lingers on the home page without doing anything,
+// Waiting messages (« messages d’attente »): if the visitor lingers on the
+// home page without doing anything,
 // the page slowly greys over (a faint veil) while the whole interface fades
 // away; then the cursor comes back and types lines where the greeting was,
 // one at a time (typed, left to be read, erased). The slightest movement
-// brings everything back at once; after a new quiet spell the conversation
-// picks up where it stopped. Once every line is said, the page wakes up.
+// brings everything back at once and resets them: after a new quiet spell
+// the conversation starts over from the first message. Once every line is said, the page wakes up.
 // A line is a string, or { text, rant: true } for the long paragraph typed at
 // full speed (smaller, so it fits) and then wiped in one go.
 const IDLE_LINES = {
@@ -628,12 +645,12 @@ IDLE_LINES.fr = IDLE_LINES.fr.map(function (l) {
   return typeof l === "string" ? frenchSpacing(l) : { rant: l.rant, text: frenchSpacing(l.text) };
 });
 
-var IDLE_FIRST_MS = 13000;  // quiet time before the first line
-var IDLE_AGAIN_MS = 12000;  // quiet time before resuming after an interruption
+var IDLE_FIRST_MS = 15000;  // quiet time before the first waiting message
+var IDLE_AGAIN_MS = 15000;  // quiet time before resuming after an interruption
 
 var IDLE_DIM_MS = 2400;     // veil + fade before the first word
 
-function IdleTalk({ lang, enabled, onAway }) {
+function IdleTalk({ lang, enabled, onAway, anchorRef }) {
   var [history, setHistory] = useState([]); // lines already said, kept above
   var [text, setText] = useState("");       // typed part of the current line
   var [full, setFull] = useState("");       // the whole current line
@@ -645,6 +662,9 @@ function IdleTalk({ lang, enabled, onAway }) {
   var nextRef = useRef(0); // index of the next line to say
   var onAwayRef = useRef(onAway);
   onAwayRef.current = onAway;
+
+  // Where the messages are drawn: distance from the bottom of the viewport.
+  var [placeBottom, setPlaceBottom] = useState(0);
 
   useEffect(function () {
     if (!enabled) return;
@@ -676,6 +696,7 @@ function IdleTalk({ lang, enabled, onAway }) {
     }
     async function talk() {
       var my = ++token;
+      place();
       goAway(true);
       try {
         await sleep(IDLE_DIM_MS, my);
@@ -698,7 +719,7 @@ function IdleTalk({ lang, enabled, onAway }) {
             }
           }
           setMode("hold");
-          nextRef.current += 1; // fully said: counts as heard
+          nextRef.current += 1;
           if (isRant) {
             // the joke: wiped all at once, right after the last word
             setMode("erase");
@@ -713,10 +734,12 @@ function IdleTalk({ lang, enabled, onAway }) {
             await sleep(700, my);
           }
         }
-        // Everything has been said: the page wakes up on its own.
+        // Everything has been said: the page wakes up on its own, and the
+        // next quiet spell starts the conversation over.
         await sleep(1800, my);
         goAway(false);
         fadeAndClear();
+        nextRef.current = 0;
       } catch (e) { /* interrupted */ }
     }
     function onActivity() {
@@ -724,13 +747,35 @@ function IdleTalk({ lang, enabled, onAway }) {
         token++; // stops the running conversation
         goAway(false);
         fadeAndClear();
+        nextRef.current = 0; // leaving the messages resets them: next time starts over
       }
       window.clearTimeout(idleTimer);
-      if (nextRef.current < lines.length) idleTimer = window.setTimeout(talk, nextRef.current === 0 ? IDLE_FIRST_MS : IDLE_AGAIN_MS);
+      if (nextRef.current < lines.length) idleTimer = window.setTimeout(talk, quietDelay());
+    }
+    function quietDelay() {
+      return nextRef.current === 0 ? IDLE_FIRST_MS : IDLE_AGAIN_MS;
+    }
+    // The messages always sit where the greeting sits when every section is
+    // folded: just above the two section headers at the bottom of the
+    // screen, whatever is open and however far the page is scrolled.
+    function place() {
+      var el = anchorRef && anchorRef.current;
+      var main = el && el.closest("main");
+      var tail = 0;
+      if (main) {
+        main.querySelectorAll("section").forEach(function (sec) {
+          var head = sec.querySelector("header");
+          tail += (head ? head.offsetHeight : 0) + (parseFloat(getComputedStyle(sec).borderTopWidth) || 0);
+        });
+        tail += parseFloat(getComputedStyle(el.parentElement).paddingBottom) || 0;
+        tail += parseFloat(getComputedStyle(main).paddingBottom) || 0;
+      }
+      // + 16px: the greeting wrapper's bottom padding (same baseline area)
+      setPlaceBottom(Math.round(tail + 16));
     }
     var evts = ["pointermove", "pointerdown", "keydown", "wheel", "scroll", "touchstart"];
     evts.forEach(function (ev) { window.addEventListener(ev, onActivity, { passive: true }); });
-    idleTimer = window.setTimeout(talk, IDLE_FIRST_MS);
+    idleTimer = window.setTimeout(talk, quietDelay());
     return function () {
       token++;
       window.clearTimeout(idleTimer);
@@ -747,7 +792,10 @@ function IdleTalk({ lang, enabled, onAway }) {
           much lighter, and each new line opens its slot at the bottom so the
           older ones glide up. A regular line is laid out whole from its first
           letter (the rest invisible), so its line breaks never jump. */}
-      <div className={"idle-talk" + (leaving ? " is-leave" : "") + (rant && full ? " has-rant" : "")} aria-hidden="true">
+      {(away || leaving || full || history.length) ? createPortal(
+      <div className="idle-layer" aria-hidden="true">
+      <div className="idle-column">
+      <div className={"idle-talk" + (leaving ? " is-leave" : "") + (rant && full ? " has-rant" : "")} style={{ bottom: placeBottom + "px", height: "calc(100dvh - " + (placeBottom + 64) + "px)" }}>
         {history.map(function (l, i) {
           return <p key={i} className="idle-line idle-past t-display" style={{ "--age": history.length - 1 - i }}>{l}</p>;
         })}
@@ -761,6 +809,9 @@ function IdleTalk({ lang, enabled, onAway }) {
           </div>
         ) : null}
       </div>
+      </div>
+      </div>,
+      document.body) : null}
     </>
   );
 }
@@ -938,16 +989,20 @@ function TopRightControls({ lang, setLang, theme, setTheme }) {
           <Info size={16} strokeWidth={1.5} />
         </button>
         {open ? (
-          <div className="tooltip-in absolute right-0 z-50 mt-2 w-64 sm:w-72 border border-black/10 dark:border-white/10 bg-white dark:bg-neutral-900 t-micro p-3.5 text-left shadow-lg ring-1 ring-black/5 dark:ring-white/5">
-            {/* Intro + lighter detail paragraph */}
+          <div className="tooltip-in absolute right-0 z-50 mt-2 w-72 sm:w-80 max-h-[75dvh] overflow-y-auto border border-black/10 dark:border-white/10 bg-white dark:bg-neutral-900 t-micro p-3.5 text-left shadow-lg ring-1 ring-black/5 dark:ring-white/5">
+            {/* Intro + what makes it eco-designed */}
             <p className="text-black/80 dark:text-white/85">{t.labels.info.intro}</p>
-            <p className="mt-1.5 text-black/50 dark:text-white/50">{t.labels.info.detail}</p>
+            <ul className="mt-2 space-y-1.5 text-black/55 dark:text-white/55">
+              {t.labels.info.points.map((pt, i) => (
+                <li key={i} className="relative pl-3"><span aria-hidden="true" className="absolute left-0">·</span>{pt}</li>
+              ))}
+            </ul>
 
             {/* CO₂ per visit */}
             <div className="mt-3 border-t border-black/[0.08] pt-2.5 dark:border-white/[0.1]">
               <p className="text-black/75 dark:text-white/75">
                 {t.labels.info.co2Lead}{" "}
-                <span className="font-medium text-black dark:text-white">{t.labels.info.co2Value}</span>.
+                <span className="font-medium text-black dark:text-white">{t.labels.info.co2Value}</span>{t.labels.info.co2Tail}
               </p>
               <p className="mt-1 text-black/40 dark:text-white/40">{t.labels.info.co2Note}</p>
             </div>
@@ -1019,6 +1074,7 @@ function Home({ lang, setLang, theme, setTheme, open, setOpen }) {
   useEffect(function () { introPending = false; }, []);
   var lockProps = introRunning ? { inert: "" } : {};
   var [idleAway, setIdleAway] = useState(false);
+  var titleRef = useRef(null);
   var skipEntranceRef = useRef(!!returnRef.current || document.documentElement.classList.contains("lang-scramble"));
   var mainRef = useRef(null);
   // Coming back from a project: zoom the home back out so it settles on that
@@ -1050,8 +1106,8 @@ function Home({ lang, setLang, theme, setTheme, open, setOpen }) {
       </div>
 
       <div className="mx-auto mt-auto w-full max-w-6xl px-4 sm:px-6">
-        <div className="relative pb-4 select-none" {...lockProps}>
-          <IdleTalk lang={lang} enabled={!introRunning} onAway={setIdleAway} />
+        <div ref={titleRef} className="relative pb-4 select-none" {...lockProps}>
+          <IdleTalk lang={lang} enabled={!introRunning} onAway={setIdleAway} anchorRef={titleRef} />
           <IntroTitle lang={lang} typing={introRunning} onTyped={() => setIntroRunning(false)} />
         </div>
 
